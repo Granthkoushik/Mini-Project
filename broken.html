@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Broken Dashboard</title>
+    <style>
+        body {
+            background: #111;
+            color: white;
+            font-family: Arial;
+        }
+        .container {
+            width: 80%;
+            margin: auto;
+        }
+        .card {
+            background: #222;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        button {
+            background: cyan;
+            border: none;
+            padding: 10px 20px;
+            cursor: pointer;
+        }
+        button:hover {
+            background: blue;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <h1>AVATAR USER PANEL</h1>
+
+        <div class="card">
+            <h2>User Login</h2>
+
+            <input type="text" id="username" placeholder="Username">
+            <input type="password" id="password" placeholder="Password">
+
+            <button onclick="loginUser()">Login</button>
+
+            <p id="status"></p>
+        </div>
+
+        <div class="card">
+            <h2>Users</h2>
+
+            <ul id="userList">
+            </ul>
+        </div>
+
+    </div>
+
+    <script>
+
+        let users = [];
+
+        function loadUsers() {
+            fetch("https://jsonplaceholder.typicode.com/users")
+                .then(response => response.json())
+                .then(data => {
+                    for (let i = 0; i <= data.length; i++) {
+                        users.push(data[i]);
+                    }
+                    renderUsers();
+                });
+        }
+
+        function renderUsers() {
+            let list = document.getElementById("userList");
+            for (let user of users) {
+                list.innerHTML += `
+                    <li>
+                        ${user.name}
+                        ${user.email}
+                    </li>
+                `;
+            }
+        }
+
+        function loginUser() {
+            let username = document.getElementById("username").value;
+            let password = document.getElementById("password").value;
+
+            if (username === "" || password === "") {
+                document.getElementById("status").innerHTML = "Fill all fields";
+            }
+
+            if (username === "admin") {
+                document.getElementById("status").innerHTML = "Welcome Admin";
+            }
+
+            localStorage.setItem("password", password);
+
+            console.log(userData.name);
+
+            fetch("https://fakeapi.com/login", {
+                method: "POST",
+                body: JSON.stringify({
+                    username: username,
+                    password: password
+                })
+            })
+                .then(res => res.json())
+                .then(data => {
+                    alert(data.token);
+                });
+        }
+
+        setInterval(function() {
+            console.log(users.length);
+        }, 1);
+
+        loadUsers();
+
+    </script>
+
+</body>
+</html>

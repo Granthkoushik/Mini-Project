@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AVATAR</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      overflow: hidden;
+      background: transparent;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+    }
+
+    .avatar-mark {
+      width: min(96vw, 751px);
+      height: auto;
+      display: block;
+      overflow: visible;
+      background: transparent;
+    }
+
+    .letter,
+    .letter-soft,
+    .letter-hot {
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .letter {
+      stroke: url(#avatarEdge);
+      stroke-width: 7.2;
+      filter: url(#definedGlow);
+    }
+
+    .letter-soft {
+      stroke: url(#avatarAura);
+      stroke-width: 12.5;
+      opacity: .34;
+      filter: url(#outerEnergy);
+    }
+
+    .letter-hot {
+      stroke: url(#avatarCore);
+      stroke-width: 2.15;
+      opacity: .86;
+      filter: url(#tightHighlight);
+      mix-blend-mode: screen;
+    }
+
+    .edge-cut {
+      stroke: rgba(255, 255, 255, .55);
+      stroke-width: 1.05;
+      opacity: .42;
+      filter: url(#pinLight);
+    }
+  </style>
+</head>
+<body>
+  <svg class="avatar-mark" viewBox="0 0 751 147" role="img" aria-label="AVATAR" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <linearGradient id="avatarCore" x1="0" y1="19" x2="751" y2="126" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#d7ffff"/>
+        <stop offset=".14" stop-color="#95fbff"/>
+        <stop offset=".29" stop-color="#d8ffff"/>
+        <stop offset=".47" stop-color="#8df8ff"/>
+        <stop offset=".62" stop-color="#e1ffff"/>
+        <stop offset=".79" stop-color="#9bfaff"/>
+        <stop offset="1" stop-color="#d5ffff"/>
+      </linearGradient>
+
+      <linearGradient id="avatarEdge" x1="0" y1="0" x2="0" y2="147" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#efffff"/>
+        <stop offset=".18" stop-color="#b7ffff"/>
+        <stop offset=".5" stop-color="#8ef8ff"/>
+        <stop offset=".77" stop-color="#caffff"/>
+        <stop offset="1" stop-color="#6deaf4"/>
+      </linearGradient>
+
+      <linearGradient id="avatarAura" x1="29" y1="22" x2="724" y2="124" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#87f9ff"/>
+        <stop offset=".24" stop-color="#caffff"/>
+        <stop offset=".52" stop-color="#72eaf4"/>
+        <stop offset=".76" stop-color="#dcffff"/>
+        <stop offset="1" stop-color="#74eaf7"/>
+      </linearGradient>
+
+      <filter id="definedGlow" x="-18%" y="-80%" width="136%" height="260%" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceAlpha" stdDeviation="1.7" result="blur"/>
+        <feFlood flood-color="#36eaf6" flood-opacity=".72" result="glow"/>
+        <feComposite in="glow" in2="blur" operator="in" result="softGlow"/>
+        <feMerge>
+          <feMergeNode in="softGlow"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+
+      <filter id="outerEnergy" x="-24%" y="-120%" width="148%" height="340%" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation="5.4" result="wide"/>
+        <feColorMatrix in="wide" type="matrix" values="
+          0 0 0 0 0.18
+          0 0 0 0 0.95
+          0 0 0 0 1.00
+          0 0 0 .72 0" result="cyanWide"/>
+        <feMerge>
+          <feMergeNode in="cyanWide"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+
+      <filter id="tightHighlight" x="-18%" y="-75%" width="136%" height="250%" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation=".35"/>
+      </filter>
+
+      <filter id="pinLight" x="-12%" y="-50%" width="124%" height="200%" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation=".2"/>
+      </filter>
+
+      <g id="avatarPaths">
+        <path d="M26 89 L60 21 L94 89"/>
+        <path d="M145 21 L181 89 L217 21"/>
+        <path d="M267 89 L301 21 L335 89"/>
+        <path d="M408 22 H480 M444 23 V89"/>
+        <path d="M533 89 L567 21 L601 89"/>
+        <path d="M657 89 V22 H708 Q724 22 724 38 V55 Q724 70 708 70 H657 M708 70 L728 89"/>
+      </g>
+    </defs>
+
+    <use href="#avatarPaths" class="letter-soft"/>
+    <use href="#avatarPaths" class="letter"/>
+    <use href="#avatarPaths" class="letter-hot"/>
+
+    <g class="edge-cut" fill="none" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M34 83 L61 29"/>
+      <path d="M153 28 L181 82"/>
+      <path d="M275 83 L302 29"/>
+      <path d="M414 22 H476"/>
+      <path d="M541 83 L568 29"/>
+      <path d="M657 84 V28"/>
+      <path d="M663 22 H704"/>
+    </g>
+  </svg>
+</body>
+</html>

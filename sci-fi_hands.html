@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLDEN FORCE - Smoke & Fire</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Share+Tech+Mono&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --gold:#ffd700;
+  --gold2:#ffa500;
+  --amber:#ffbf00;
+  --ember:#ff5500;
+  --smoke:#2a1300;
+}
+html,body{width:100%;height:100%;background:#000;overflow:hidden}
+body{font-family:"Cinzel",serif;cursor:none;user-select:none}
+#wrap{position:relative;width:100vw;height:100vh;background:#030100}
+#video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.105;filter:sepia(.75) saturate(1.25) contrast(1.18)}
+#canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}
+#heat{position:absolute;inset:-5%;pointer-events:none;z-index:4;background:
+  radial-gradient(circle at 50% 50%,rgba(255,150,0,.12),transparent 24%),
+  radial-gradient(ellipse at 50% 58%,transparent 24%,rgba(0,0,0,.94) 78%,#000 100%);
+  opacity:.62;mix-blend-mode:screen}
+#vignette{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 55%,transparent 22%,rgba(0,0,0,.96) 100%);pointer-events:none;z-index:5}
+#flash{position:absolute;inset:0;background:radial-gradient(circle at center,rgba(255,245,160,.92) 0%,rgba(255,146,0,.42) 38%,transparent 72%);pointer-events:none;z-index:40;opacity:0;transition:opacity .06s}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:20}
+.corner{position:absolute;width:48px;height:48px;border-color:#c8960c;border-style:solid;opacity:.42;filter:drop-shadow(0 0 7px rgba(255,190,0,.4))}
+.corner.tl{top:16px;left:16px;border-width:2px 0 0 2px}
+.corner.tr{top:16px;right:16px;border-width:2px 2px 0 0}
+.corner.bl{bottom:16px;left:16px;border-width:0 0 2px 2px}
+.corner.br{bottom:16px;right:16px;border-width:0 2px 2px 0}
+#brand{position:absolute;top:16px;left:50%;transform:translateX(-50%);font-size:13px;letter-spacing:12px;font-weight:900;color:var(--gold);text-shadow:0 0 16px var(--gold),0 0 50px rgba(255,160,0,.52);white-space:nowrap}
+#status-wrap{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);text-align:center;width:min(92vw,760px)}
+#status-text{font-family:"Share Tech Mono",monospace;font-size:11px;letter-spacing:4px;color:var(--amber);text-shadow:0 0 8px var(--amber);min-height:16px}
+#mode-text{font-family:"Share Tech Mono",monospace;font-size:9px;letter-spacing:3px;color:#cc8800;margin-top:5px;opacity:.76;min-height:13px}
+#pbar-wrap{position:absolute;left:18px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+#pbar-label{font-family:"Share Tech Mono",monospace;font-size:8px;letter-spacing:2px;color:#cc8800;opacity:.52;writing-mode:vertical-rl;transform:rotate(180deg)}
+#pbar{width:4px;height:150px;border:1px solid rgba(200,150,0,.34);border-radius:3px;overflow:hidden;position:relative;background:rgba(0,0,0,.3)}
+#pfill{position:absolute;bottom:0;left:0;right:0;height:0;background:linear-gradient(to top,#ff4500,#ff8c00,#ffd700,#fffacd);box-shadow:0 0 8px var(--gold);transition:height .08s}
+#hint{position:absolute;right:16px;top:50%;transform:translateY(-50%);font-family:"Share Tech Mono",monospace;font-size:9px;letter-spacing:2px;color:rgba(220,170,20,.33);line-height:2.5;text-align:right}
+#loading{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;z-index:100;display:none}
+#loading h2{font-size:18px;letter-spacing:8px;color:var(--gold);text-shadow:0 0 30px var(--gold);margin-bottom:12px}
+#loading p{font-family:"Share Tech Mono",monospace;font-size:10px;letter-spacing:3px;color:#666}
+#start-overlay{position:absolute;inset:0;z-index:200;background:radial-gradient(circle at center,rgba(28,11,0,.86),rgba(0,0,0,.96) 58%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;cursor:pointer}
+#start-overlay h2{font-size:22px;letter-spacing:10px;color:var(--gold);text-shadow:0 0 30px var(--gold),0 0 80px rgba(255,160,0,.44);text-align:center}
+#start-btn{font-family:"Share Tech Mono",monospace;font-size:11px;letter-spacing:5px;border:1px solid var(--gold);color:var(--gold);background:transparent;padding:14px 36px;cursor:pointer;text-shadow:0 0 8px var(--gold);box-shadow:0 0 20px rgba(255,215,0,.16),inset 0 0 18px rgba(255,215,0,.05);transition:transform .18s,background .18s,box-shadow .18s}
+#start-btn:hover{background:rgba(255,215,0,.08);box-shadow:0 0 42px rgba(255,215,0,.36),inset 0 0 22px rgba(255,215,0,.08);transform:translateY(-1px)}
+#start-sub{font-family:"Share Tech Mono",monospace;font-size:9px;letter-spacing:3px;color:#555}
+@media (max-width:720px){
+  #brand{letter-spacing:6px;font-size:11px}
+  #hint{display:none}
+  #status-text{font-size:10px;letter-spacing:2px}
+  #mode-text{letter-spacing:2px}
+}
+</style>
+</head>
+<body>
+<div id="wrap">
+  <video id="video" autoplay muted playsinline></video>
+  <canvas id="canvas"></canvas>
+  <div id="heat"></div>
+  <div id="vignette"></div>
+  <div id="flash"></div>
+  <div id="hud">
+    <div class="corner tl"></div><div class="corner tr"></div>
+    <div class="corner bl"></div><div class="corner br"></div>
+    <div id="brand">✦ &nbsp;GOLDEN FORCE&nbsp; ✦</div>
+    <div id="pbar-wrap"><div id="pbar-label">POWER</div><div id="pbar"><div id="pfill"></div></div></div>
+    <div id="status-wrap"><div id="status-text">SCANNING...</div><div id="mode-text">WEAPON OFFLINE</div></div>
+    <div id="hint">OPEN PALMS -> SMOKE BEAM<br>BOTH HANDS -> FIRE<br>HOLD FIST -> CHARGE<br>RELEASE -> BLAST<br>FAST FIST -> PUNCH</div>
+  </div>
+  <div id="loading"><h2>LOADING</h2><p>INITIALIZING TRACKING CORE...</p></div>
+  <div id="start-overlay">
+    <h2>GOLDEN FORCE</h2>
+    <button id="start-btn" type="button">⚡ &nbsp;ACTIVATE&nbsp; ⚡</button>
+    <div id="start-sub">CAMERA + AUDIO REQUIRED</div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d", { alpha: true });
+const loading = document.getElementById("loading");
+const flashEl = document.getElementById("flash");
+const statusEl = document.getElementById("status-text");
+const modeEl = document.getElementById("mode-text");
+const pfill = document.getElementById("pfill");
+const startOverlay = document.getElementById("start-overlay");
+const startBtn = document.getElementById("start-btn");
+
+const GOLD = "#FFD700";
+const GOLD2 = "#FFA500";
+const AMBER = "#FFBF00";
+const CREAM = "#FFF8DC";
+const MAX_SMOKE = 620;

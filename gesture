@@ -1,0 +1,31 @@
+from __future__ import annotations
+
+import logging
+import math
+import sys
+import threading
+import time
+from collections import deque
+from dataclasses import dataclass
+from enum import Enum, auto
+from typing import Callable, Optional
+
+import cv2
+import mediapipe as mp
+import numpy as np
+import pyautogui
+
+try:
+    import tkinter as tk
+    TK_OK = True
+except ImportError:
+    TK_OK = False
+
+try:
+    import pyttsx3
+    TTS_OK = True
+except ImportError:
+    TTS_OK = False
+    print("[WARN] pyttsx3 missing. Voice disabled. Install with: pip install pyttsx3")
+
+    

@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>⚡ NEON FORCE ULTIMATE</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#000;overflow:hidden;font-family:'Orbitron',monospace;color:#ffd700}
+#container{position:relative;width:100vw;height:100vh}
+#video,#canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+#video{opacity:.12;filter:contrast(1.2) saturate(1.4)}
+#ui{position:absolute;inset:0;pointer-events:none;z-index:10}
+#title{position:absolute;top:20px;left:50%;transform:translateX(-50%);font-size:14px;font-weight:900;letter-spacing:6px;color:#fff;text-shadow:0 0 10px #fff,0 0 20px #ffd700,0 0 50px #ff7a00}
+#mode{position:absolute;top:50px;left:50%;transform:translateX(-50%);font-family:'Share Tech Mono',monospace;font-size:11px;letter-spacing:3px;color:#ffb300;text-shadow:0 0 10px #ffb300}
+#status{position:absolute;bottom:28px;left:50%;transform:translateX(-50%);font-family:'Share Tech Mono',monospace;font-size:12px;letter-spacing:3px;color:#ffd700;text-shadow:0 0 10px #ffd700}
+#help{position:absolute;right:20px;top:50%;transform:translateY(-50%);font-family:'Share Tech Mono',monospace;font-size:10px;line-height:1.9;letter-spacing:2px;color:#ffdf6b99;text-align:right}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;background:radial-gradient(circle,rgba(255,180,0,.08),rgba(0,0,0,.95));z-index:100}
+#loading h2{font-size:24px;letter-spacing:8px;text-shadow:0 0 20px #ffd700}
+#loading p{margin-top:12px;font-family:'Share Tech Mono',monospace;letter-spacing:3px;color:#ccc}
+.hud{position:absolute;width:80px;height:80px;border-style:solid;border-color:#ffd700aa;filter:drop-shadow(0 0 8px #ffd700)}
+.tl{top:16px;left:16px;border-width:3px 0 0 3px}.tr{top:16px;right:16px;border-width:3px 3px 0 0}
+.bl{bottom:16px;left:16px;border-width:0 0 3px 3px}.br{bottom:16px;right:16px;border-width:0 3px 3px 0}
+</style>
+</head>
+<body>
+<div id="container">
+  <video id="video" autoplay muted playsinline></video>
+  <canvas id="canvas"></canvas>
+  <div id="ui">
+    <div class="hud tl"></div><div class="hud tr"></div><div class="hud bl"></div><div class="hud br"></div>
+    <div id="title">⚡ NEON FORCE ULTIMATE ⚡</div>
+    <div id="mode">INITIALIZING QUANTUM WEAPON CORE...</div>
+    <div id="status">AWAITING HAND SIGNAL</div>
+    <div id="help">
+      OPEN BOTH HANDS → PLASMA WEAPON<br>
+      CLAP HANDS → SHOCKWAVE BURST<br>
+      BOTH FISTS → CHARGE BLAST<br>
+      FAST PUNCH → IMPACT EXPLOSION<br>
+      SNAP → SWITCH PALETTE<br>
+      SPREAD WIDE → FORCE SHIELD
+    </div>
+  </div>
+  <div id="loading">
+    <h2>LOADING AI CORE</h2>
+    <p>INITIALIZING HAND TRACKING MODULE...</p>
+  </div>
+</div>
+
+<script>
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const ctx = canvas.getContext('2d');
+const loading = document.getElementById('loading');
+const statusEl = document.getElementById('status');
+const modeEl = document.getElementById('mode');
+
+function resize(){ canvas.width = innerWidth; canvas.height = innerHeight; }
+addEventListener('resize', resize); resize();
+
+let hands = [];
+let frame = 0;
+const particles = [];
+const trails = { left: [], right: [] };
+const MAX_TRAIL = 35;
+let paletteIndex = 0;
+let lastClap = 0;
+let lastFistBlast = 0;
+
+const PALETTES = [
+  ['#ffd700','#ffb300','#ff7a00','#ffffff'],
+  ['#00eaff','#00a2ff','#ffffff','#8ffcff'],
+  ['#ff00ff','#ff4da6','#ffffff','#ffd1f5'],
+  ['#80ff00','#00ff99','#ffffff','#d8ffbf']
+];
+const palette = () => PALETTES[paletteIndex % PALETTES.length];
+
+function palmCenter(lm){
+  const ids = [0,5,9,13,17];
+  let x=0,y=0;
+  ids.forEach(i=>{x+=lm[i].x; y+=lm[i].y;});
+  return { x: x/ids.length*canvas.width, y: y/ids.length*canvas.height };
+}
+
+function fingerTips(lm){ return [4,8,12,16,20].map(i=>({x:lm[i].x*canvas.width,y:lm[i].y*canvas.height})); }
+
+function handSpread(lm){ const tips = fingerTips(lm); let max=0; for(let i=0;i<tips.length;i++) for(let j=i+1;j<tips.length;j++) max=Math.max(max, Math.hypot(tips[i].x-tips[j].x,tips[i].y-tips[j].y)); return max / canvas.width; }
+
+function isFist(lm){ return handSpread(lm) < 0.08; }
+
+class Particle {
+  constructor(x,y,color,type='spark',angle=Math.random()*Math.PI*2,speed=Math.random()*4+1){
+    this.x=x; this.y=y; this.vx=Math.cos(angle)*speed; this.vy=Math.sin(angle)*speed;
+    this.life=1; this.decay=0.01+Math.random()*0.02; this.size=Math.random()*3+1;
+    this.color=color; this.type=type;
+  }
+  update(){ this.x+=this.vx; this.y+=this.vy; this.vy += this.type==='smoke' ? -0.003 : 0.03; this.vx*=0.98; this.vy*=0.98; this.life -= this.decay; }
+  draw(){
+    if(this.life<=0) return;
+    ctx.save(); ctx.globalAlpha = this.life;
+    if(this.type==='smoke'){
+      const g = ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.size*8);
+      g.addColorStop(0,'rgba(255,220,160,0.08)'); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(this.x,this.y,this.size*8,0,Math.PI*2); ctx.fill(); 
+    } else {
+      ctx.shadowBlur=20; ctx.shadowColor=this.color;
+      const g = ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.size*4);
+      g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.25,this.color); g.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(this.x,this.y,this.size*4,0,Math.PI*2); ctx.fill(); 
+    }
+    ctx.restore(); 
+  }
+}
+
+function spawn(x,y,count=10,type='spark'){
+  const pal = palette();
+  for(let i=0;i<count;i++) particles.push(new Particle(x,y,pal[Math.floor(Math.random()*pal.length)],type));
+}
+
+function line(x1,y1,x2,y2,color,w=4,glow=20){
+  ctx.save(); ctx.shadowBlur=glow; ctx.shadowColor=color; ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap='round';
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); 
+  ctx.strokeStyle='rgba(255,255,255,.9)'; ctx.lineWidth=Math.max(1,w*0.18); ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); 
+  ctx.restore();
+}
+
+function orb(x,y,r,a=1){ 
+  const pal = palette();
+  ctx.save(); ctx.globalAlpha=a;
+  const g = ctx.createRadialGradient(x,y,0,x,y,r);
+  g.addColorStop(0,'rgba(255,255,255,1)'); g.addColorStop(0.2,pal[0]); g.addColorStop(0.6,pal[1]); g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); ctx.restore(); 
+}
+
+function drawTrail(trail){ 
+  if(trail.length<2) return;
+  for(let i=1;i<trail.length;i++){
+    const t = i/trail.length;
+    const p1=trail[i-1], p2=trail[i];
+    line(p1.x,p1.y,p2.x,p2.y,palette()[i%4], Math.max(2,t*16), 40);
+  }
+  const tip = trail[trail.length-1];
+  orb(tip.x, tip.y, 16 + Math.sin(frame*0.15)*4, 0.9);
+}
+
+function drawHand(lm){
+  const pts = lm.map(p=>({x:p.x*canvas.width, y:p.y*canvas.height}));
+  const cons = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[0,9],[9,10],[10,11],[11,12],[0,13],[13,14],[14,15],[15,16],[0,17],[17,18],[18,19],[19,20],[5,9],[9,13],[13,17]];
+  cons.forEach((c,i)=>line(pts[c[0]].x,pts[c[0]].y,pts[c[1]].x,pts[c[1]].y,palette()[i%4],2.5,14));
+  pts.forEach((p,i)=>{ if([4,8,12,16,20].includes(i)) orb(p.x,p.y,12,0.8); });
+}
+
+function drawBeam(a, b) {
+  const pal = palette();
+
+  const dx = b.x - a.x;
+  const dy = b.y - a.y;
+  const dist = Math.hypot(dx, dy);
+
+  if (dist < 20) return;
+
+  const angle = Math.atan2(dy, dx);
+  const nx = -dy / dist;
+  const ny = dx / dist;
+
+  // ==========================================================
+  // 1. LARGE MAGIC CIRCLES AT BOTH PALMS
+  // ==========================================================
+  drawPalmCircle(a.x, a.y, frame * 0.03, pal);
+  drawPalmCircle(b.x, b.y, -frame * 0.03, pal);
+
+  // ==========================================================
+  // 2. OUTER ENERGY AURA
+  // ==========================================================
+  for (let layer = 0; layer < 4; layer++) {
+    const color = pal[layer % pal.length];
+    const width = 38 - layer * 8;
+    const glow = 80 - layer * 15;
+
+    ctx.save();
+    ctx.shadowBlur = glow;
+    ctx.shadowColor = color;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.globalAlpha = 0.14 + layer * 0.05;
+
+    ctx.beginPath();
+
+    for (let i = 0; i <= 80; i++) {
+      const t = i / 80;
+
+      const x = a.x + dx * t;
+      const y = a.y + dy * t;
+
+      // Multiple sine waves create a plasma look
+      const wave1 = Math.sin(t * 12 + frame * 0.18 + layer) * 10;
+      const wave2 = Math.sin(t * 26 - frame * 0.12) * 4;
+      const wave3 = Math.cos(t * 40 + frame * 0.07) * 2;
+
+      const offset =
+        (wave1 + wave2 + wave3) *
+        (1 - Math.abs(t - 0.5) * 1.6);
+
+      const px = x + nx * offset;
+      const py = y + ny * offset;
+
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ==========================================================
+  // 3. MAIN GOLD PLASMA BODY
+  // ==========================================================
+  for (let layer = 0; layer < 3; layer++) {
+    const color = pal[layer];
+    const width = 20 - layer * 5;
+
+    ctx.save();
+    ctx.shadowBlur = 40 - layer * 10;
+    ctx.shadowColor = color;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = 0.8 - layer * 0.2;
+
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // ==========================================================
+  // 4. WHITE HOT CORE
+  // ==========================================================
+  ctx.save();
+  ctx.shadowBlur = 25;
+  ctx.shadowColor = '#ffffff';
+  ctx.strokeStyle = 'rgba(255,255,255,0.98)';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.stroke();
+  ctx.restore();
+
+  // ==========================================================
+  // 5. ROTATING HELICAL RINGS AROUND THE BEAM
+  // ==========================================================
+  const ringCount = Math.max(4, Math.floor(dist / 120));
+
+  for (let i = 0; i < ringCount; i++) {
+    const t = (i + 0.5) / ringCount;
+
+    const cx = a.x + dx * t;
+    const cy = a.y + dy * t;
+
+    const pulse =
+      1 + Math.sin(frame * 0.15 + i) * 0.2;
+
+    const radius = 16 * pulse;
+
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(angle + frame * 0.05 + i * 0.4);
+
+    const color = pal[i % pal.length];
+
+    ctx.shadowBlur = 25;
+    ctx.shadowColor = color;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2.5;
+    ctx.globalAlpha = 0.85;
+
+    ctx.beginPath();
+    ctx.ellipse(
+      0,
+      0,
+      radius,
+      radius * 0.35,
+      0,
+      0,
+      Math.PI * 2
+    );
+    ctx.stroke();
+
+    // Inner white ring
+    ctx.shadowBlur = 10;
+    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
+    ctx.lineWidth = 1;
+
+    ctx.beginPath();
+    ctx.ellipse(
+      0,
+      0,
+      radius * 0.65,
+      radius * 0.2,
+      0,
+      0,
+      Math.PI * 2
+    );
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // ==========================================================
+  // 6. MIDPOINT REACTOR ORB
+  // ==========================================================
+  const mx = (a.x + b.x) * 0.5;
+  const my = (a.y + b.y) * 0.5;
+
+  const pulse =
+    30 + Math.sin(frame * 0.18) * 6;
+
+  orb(mx, my, pulse, 1);
+
+  // ==========================================================
+  // 7. CONTINUOUS SPARKS ALONG THE BEAM
+  // ==========================================================
+  if (frame % 2 === 0) {
+    for (let i = 0; i < 5; i++) {
+      const t = Math.random();
+
+      const x = a.x + dx * t;
+      const y = a.y + dy * t;
+
+      spawn(x, y, 1);
+    }
+  }
+
+  // ==========================================================
+  // 8. SUBTLE SMOKE
+  // ==========================================================
+  if (frame % 4 === 0) {
+    const t = Math.random();
+
+    const x = a.x + dx * t;
+    const y = a.y + dy * t;
+
+    spawn(x, y, 1, 'smoke');
+  }
+
+  // ==========================================================
+  // 9. OCCASIONAL MINI ENERGY SURGES
+  // ==========================================================
+  if (Math.random() < 0.08) {
+    const t = Math.random();
+
+    const x = a.x + dx * t;
+    const y = a.y + dy * t;
+
+    orb(
+      x,
+      y,
+      10 + Math.random() * 8,
+      0.7
+    );
+  }
+}
+
+// ======================================================================
+// ADD THIS NEW FUNCTION BELOW drawBeam()
+// ======================================================================
+
+function drawPalmCircle(x, y, rotation, pal) {
+  for (let ring = 0; ring < 4; ring++) {
+    const radius = 35 + ring * 12;
+    const color = pal[ring % pal.length];
+
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rotation * (ring % 2 === 0 ? 1 : -1));
+
+    ctx.shadowBlur = 25;
+    ctx.shadowColor = color;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.globalAlpha = 0.8;
+
+    // Outer ring
+    ctx.beginPath();
+    ctx.arc(0, 0, radius, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Arc segments
+    for (let i = 0; i < 6; i++) {
+      const start = i * (Math.PI / 3);
+      const end = start + Math.PI / 6;
+
+      ctx.beginPath();
+      ctx.arc(0, 0, radius - 6, start, end);
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  // Central energy core
+  orb(
+    x,
+    y,
+    26 + Math.sin(frame * 0.2) * 4,
+    1
+  );
+
+  // Emit sparks
+  if (frame % 3 === 0) {
+    spawn(x, y, 2);
+  }
+}
+function detectGestures(){ 
+  if(hands.length!==2) return;
+  const p0 = palmCenter(hands[0].landmarks);
+  const p1 = palmCenter(hands[1].landmarks);
+  const dist = Math.hypot(p1.x-p0.x,p1.y-p0.y);
+  const t = performance.now();
+
+  if(dist < 70 && t-lastClap > 1000){ 
+    lastClap = t; 
+    shockwave((p0.x+p1.x)/2,(p0.y+p1.y)/2);
+    statusEl.textContent = 'SHOCKWAVE BURST';
+  }
+
+  if(isFist(hands[0].landmarks) && isFist(hands[1].landmarks) && t-lastFistBlast > 1500){ 
+    lastFistBlast = t;
+    const mx=(p0.x+p1.x)/2, my=(p0.y+p1.y)/2;
+    spawn(mx,my,220);
+    statusEl.textContent = 'PLASMA BLAST CHARGED';
+  }
+}
+
+function updateParticles(){ 
+  for(let i=particles.length-1;i>=0;i--){ particles[i].update(); particles[i].draw(); if(particles[i].life<=0) particles.splice(i,1); }
+  if(particles.length>1500) particles.splice(0, particles.length-1500);
+}
+
+function render(){ 
+  requestAnimationFrame(render); frame++;
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  // Background pulse
+  if(hands.length===2){ ctx.fillStyle='rgba(30,15,0,0.06)'; ctx.fillRect(0,0,canvas.width,canvas.height); }
+
+  updateParticles();
+
+  if(hands.length>0){
+    hands.forEach((hand, idx)=>{
+      drawHand(hand.landmarks);
+      const palm = palmCenter(hand.landmarks);
+      const key = idx===0 ? 'left' : 'right';
+      trails[key].push(palm);
+      if(trails[key].length > MAX_TRAIL) trails[key].shift(); 
+      drawTrail(trails[key]);
+      if(frame % 3 === 0) spawn(palm.x,palm.y,1);
+
+      if(handSpread(hand.landmarks) > 0.28){ 
+        for(let r=0;r<3;r++){
+          ctx.save(); ctx.globalAlpha=0.5; ctx.strokeStyle=palette()[r]; ctx.shadowBlur=20; ctx.shadowColor=palette()[r]; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.arc(palm.x,palm.y,60+r*20+Math.sin(frame*0.1+r)*3,0,Math.PI*2); ctx.stroke(); ctx.restore(); 
+        }
+        modeEl.textContent = 'FORCE SHIELD';
+      }
+    });
+
+    if(hands.length===2){ 
+      const p0 = palmCenter(hands[0].landmarks);
+      const p1 = palmCenter(hands[1].landmarks);
+      drawBeam(p0,p1);
+      detectGestures();
+      modeEl.textContent = 'DUAL PLASMA WEAPON';
+      statusEl.textContent = 'ENERGY LINK ESTABLISHED';
+    } else {
+      modeEl.textContent = 'SOLO CHARGE';
+      statusEl.textContent = 'EXTEND SECOND HAND FOR WEAPON';
+    }
+  } else {
+    modeEl.textContent = 'INITIALIZING QUANTUM WEAPON CORE...';
+    statusEl.textContent = 'AWAITING HAND SIGNAL';
+    trails.left.length = 0; trails.right.length = 0;
+  }
+}
+
+async function init(){ 
+  // Load MediaPipe
+  await load('https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js');
+  await load('https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js');
+
+  const model = new Hands({ locateFile: file => `https://cdn.jsdelivr.net/npm/@mediapipe/hands/${file}` });
+  model.setOptions({ maxNumHands:2, modelComplexity:1, minDetectionConfidence:0.7, minTrackingConfidence:0.6 });
+
+  model.onResults(results => {
+    hands = [];
+    if(results.multiHandLandmarks){
+      results.multiHandLandmarks.forEach((lm,i)=>hands.push({ landmarks: lm, handedness: results.multiHandedness?.[i]?.label || 'Unknown' }));
+    }
+  });
+
+  const stream = await navigator.mediaDevices.getUserMedia({ video:{ width:1280, height:720 } });
+  video.srcObject = stream;
+  await video.play(); 
+
+  const camera = new Camera(video, {
+    onFrame: async ()=> await model.send({ image: video }),
+    width: 1280,
+    height: 720
+  });
+
+  camera.start(); 
+  loading.style.display = 'none';
+}
+
+function load(src){ return new Promise((resolve,reject)=>{ const s=document.createElement('script'); s.src=src; s.onload=resolve; s.onerror=reject; document.head.appendChild(s); }); }
+
+init().catch(err => {
+  loading.innerHTML = `<h2>ACCESS DENIED</h2><p>${err.message}</p>`;
+  console.error(err);
+}); 
+
+render();
+
+// Keyboard palette switch
+addEventListener('keydown', e => {
+  if(e.key.toLowerCase() === 'p') paletteIndex = (paletteIndex + 1) % PALETTES.length;
+}); 
+</script>
+</body>
+</html>

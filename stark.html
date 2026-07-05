@@ -1,0 +1,1200 @@
+!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>STARK INDUSTRIES — WORKSHOP MK.XVII</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;}
+:root{
+  --gold:#E8A000;--goldb:#FFD060;--red:#FF2020;--redb:#FF6060;
+  --blue:#0AF;--blueb:#6DF;--cyan:#0FE;--cyanb:#8FF;
+  --dark:#020509;--dark2:#050D15;--dark3:#0A1520;
+  --panel:rgba(0,170,255,0.05);--border:rgba(0,170,255,0.2);
+  --borderb:rgba(0,170,255,0.5);--glow:0 0 20px rgba(0,170,255,0.4);
+  --glow-gold:0 0 20px rgba(232,160,0,0.5);
+}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--dark);font-family:'Share Tech Mono',monospace;color:var(--blue);}
+
+/* SCANLINES */
+body::before{content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;
+  background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(0,0,0,0.08) 3px,rgba(0,0,0,0.08) 4px);}
+
+/* AMBIENT GLOW */
+#ambient{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(ellipse 80% 40% at 50% 0%,rgba(0,150,255,0.06) 0%,transparent 70%),
+             radial-gradient(ellipse 60% 30% at 20% 100%,rgba(232,160,0,0.04) 0%,transparent 60%),
+             radial-gradient(ellipse 60% 30% at 80% 100%,rgba(255,32,32,0.03) 0%,transparent 60%);}
+
+/* ══════ BOOT ══════ */
+#boot{position:fixed;inset:0;z-index:1000;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;}
+#boot.off{animation:bootOff 0.6s ease forwards;}
+@keyframes bootOff{to{opacity:0;pointer-events:none;visibility:hidden;}}
+.boot-tri{width:80px;height:80px;position:relative;}
+.boot-tri svg{width:100%;height:100%;animation:triSpin 3s linear infinite;}
+@keyframes triSpin{to{transform:rotate(360deg);}}
+.boot-title{font-family:'Orbitron',sans-serif;font-size:32px;font-weight:900;letter-spacing:10px;color:var(--gold);
+  text-shadow:0 0 30px rgba(232,160,0,0.8),0 0 60px rgba(232,160,0,0.4);
+  animation:titleFlare 2s ease infinite;}
+@keyframes titleFlare{0%,100%{letter-spacing:10px;}50%{letter-spacing:12px;}}
+.boot-line{font-size:9px;letter-spacing:3px;color:rgba(0,170,255,0.5);}
+.boot-progress{width:260px;height:2px;background:rgba(0,170,255,0.1);border-radius:1px;overflow:hidden;}
+.boot-bar{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--cyan));box-shadow:0 0 8px var(--cyan);animation:bLoad 2.5s ease forwards;}
+@keyframes bLoad{0%{width:0}100%{width:100%}}
+.boot-log-wrap{width:260px;text-align:left;}
+.boot-log-line{font-size:8px;color:rgba(0,200,255,0.5);line-height:1.8;opacity:0;}
+.boot-log-line:nth-child(1){animation:fadeI 0.2s 0.3s forwards;}
+.boot-log-line:nth-child(2){animation:fadeI 0.2s 0.7s forwards;}
+.boot-log-line:nth-child(3){animation:fadeI 0.2s 1.1s forwards;}
+.boot-log-line:nth-child(4){animation:fadeI 0.2s 1.5s forwards;}
+.boot-log-line:nth-child(5){animation:fadeI 0.2s 1.9s forwards;}
+.boot-log-line:nth-child(6){animation:fadeI 0.2s 2.2s forwards;}
+@keyframes fadeI{to{opacity:1;}}
+
+/* ══════ APP SHELL ══════ */
+#app{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;opacity:0;animation:appShow 0.8s 2.7s ease forwards;}
+@keyframes appShow{to{opacity:1;}}
+
+/* ══════ TOP BAR ══════ */
+#topbar{flex-shrink:0;height:52px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 14px;background:rgba(2,5,9,0.97);border-bottom:1px solid var(--border);position:relative;z-index:10;}
+.tb-left{display:flex;align-items:center;gap:10px;}
+.tb-logo{font-family:'Orbitron',sans-serif;font-size:17px;font-weight:900;color:var(--gold);
+  text-shadow:0 0 12px rgba(232,160,0,0.6);letter-spacing:3px;}
+.tb-sub{font-size:7px;letter-spacing:2px;color:rgba(0,170,255,0.5);}
+.tb-right{display:flex;align-items:center;gap:10px;}
+.tb-time{font-family:'Orbitron',sans-serif;font-size:11px;color:var(--cyan);text-shadow:0 0 8px var(--cyan);}
+.arc-btn{width:36px;height:36px;border-radius:50%;border:2px solid rgba(0,220,255,0.4);
+  background:rgba(0,20,40,0.8);display:flex;align-items:center;justify-content:center;cursor:pointer;
+  box-shadow:0 0 10px rgba(0,220,255,0.2);transition:all 0.2s;}
+.arc-btn:active{transform:scale(0.9);box-shadow:0 0 20px rgba(0,220,255,0.6);}
+.arc-core-btn{width:16px;height:16px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0%,var(--cyan) 40%,var(--blue) 100%);
+  box-shadow:0 0 8px var(--cyan);animation:arcPulse 2s ease infinite;}
+@keyframes arcPulse{0%,100%{box-shadow:0 0 8px var(--cyan);}50%{box-shadow:0 0 16px var(--cyan),0 0 30px rgba(0,255,234,0.4);}}
+
+/* ══════ NAV ══════ */
+#nav{flex-shrink:0;display:flex;overflow-x:auto;background:rgba(2,5,9,0.95);border-bottom:1px solid var(--border);scrollbar-width:none;}
+#nav::-webkit-scrollbar{display:none;}
+.nav-btn{flex-shrink:0;padding:11px 16px;font-size:8px;letter-spacing:2.5px;text-transform:uppercase;
+  cursor:pointer;color:rgba(0,170,255,0.45);border-bottom:2px solid transparent;transition:all 0.25s;white-space:nowrap;}
+.nav-btn.on{color:var(--cyan);border-bottom-color:var(--cyan);text-shadow:0 0 8px var(--cyan);}
+.nav-btn:active{background:rgba(0,170,255,0.08);}
+
+/* ══════ CONTENT ══════ */
+#content{flex:1;overflow:hidden;position:relative;}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;padding:14px;display:none;}
+.page.on{display:block;animation:pgIn 0.35s ease;}
+@keyframes pgIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+.page::-webkit-scrollbar{width:2px;}
+.page::-webkit-scrollbar-thumb{background:var(--border);}
+
+/* ══════ COMMON ══════ */
+.row-head{display:flex;align-items:center;gap:8px;margin:16px 0 10px;}
+.row-head .line{flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+.row-head h2{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:3px;color:var(--blue);white-space:nowrap;}
+.panel{background:var(--panel);border:1px solid var(--border);border-radius:3px;position:relative;overflow:hidden;}
+.panel::after{content:'';position:absolute;top:0;left:-100%;width:50%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(0,170,255,0.06),transparent);
+  animation:shim 5s ease infinite;}
+@keyframes shim{0%{left:-100%}100%{left:200%}}
+.corner{position:absolute;width:10px;height:10px;pointer-events:none;}
+.c-tl{top:0;left:0;border-top:1.5px solid var(--cyan);border-left:1.5px solid var(--cyan);}
+.c-tr{top:0;right:0;border-top:1.5px solid var(--cyan);border-right:1.5px solid var(--cyan);}
+.c-bl{bottom:0;left:0;border-bottom:1.5px solid var(--cyan);border-left:1.5px solid var(--cyan);}
+.c-br{bottom:0;right:0;border-bottom:1.5px solid var(--cyan);border-right:1.5px solid var(--cyan);}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  padding:10px 14px;font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;
+  text-transform:uppercase;cursor:pointer;border-radius:2px;transition:all 0.18s;
+  border:1px solid var(--border);background:rgba(0,170,255,0.07);color:var(--blue);}
+.btn:active{transform:scale(0.95);}
+.btn.gold{border-color:rgba(232,160,0,0.4);color:var(--gold);background:rgba(232,160,0,0.07);}
+.btn.gold:active{background:rgba(232,160,0,0.18);box-shadow:var(--glow-gold);}
+.btn.red{border-color:rgba(255,32,32,0.4);color:var(--red);background:rgba(255,32,32,0.07);}
+.btn.red:active{background:rgba(255,32,32,0.18);}
+.btn.cyan{border-color:rgba(0,255,234,0.4);color:var(--cyan);background:rgba(0,255,234,0.07);}
+.btn.cyan:active{background:rgba(0,255,234,0.18);}
+.btn.sm{padding:7px 10px;font-size:8px;}
+.btn.full{width:100%;}
+.tag{display:inline-block;font-size:7px;letter-spacing:2px;padding:2px 7px;border-radius:1px;border:1px solid;}
+.tag.ok{border-color:rgba(0,255,120,0.4);color:#0F8;background:rgba(0,255,120,0.06);}
+.tag.warn{border-color:rgba(255,184,0,0.4);color:var(--gold);background:rgba(255,184,0,0.06);}
+.tag.err{border-color:rgba(255,32,32,0.4);color:var(--red);background:rgba(255,32,32,0.06);}
+.tag.blue{border-color:rgba(0,170,255,0.4);color:var(--blue);background:rgba(0,170,255,0.06);}
+
+/* ══════ PROGRESS BAR ══════ */
+.prog-wrap{margin:6px 0;}
+.prog-row{display:flex;align-items:center;gap:8px;}
+.prog-lbl{font-size:8px;letter-spacing:1px;color:rgba(0,170,255,0.6);min-width:80px;}
+.prog-track{flex:1;height:4px;background:rgba(0,170,255,0.1);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;border-radius:2px;transition:width 0.4s ease;position:relative;}
+.prog-fill::after{content:'';position:absolute;right:0;top:-2px;width:1.5px;height:8px;background:#fff;border-radius:1px;box-shadow:0 0 4px #fff;}
+.prog-fill.b{background:linear-gradient(90deg,#007FBF,#00AFFF);box-shadow:0 0 6px #00AFFF;}
+.prog-fill.g{background:linear-gradient(90deg,#007F40,#00FF88);box-shadow:0 0 6px #00FF88;}
+.prog-fill.o{background:linear-gradient(90deg,#BF6000,#FFB800);box-shadow:0 0 6px #FFB800;}
+.prog-fill.r{background:linear-gradient(90deg,#BF0000,#FF4040);box-shadow:0 0 6px #FF4040;}
+.prog-fill.p{background:linear-gradient(90deg,#7000BF,#C000FF);box-shadow:0 0 6px #C000FF;}
+.prog-val{font-size:9px;color:var(--cyan);min-width:36px;text-align:right;}
+
+/* ══════ TOAST ══════ */
+#toast{position:fixed;top:62px;left:50%;transform:translateX(-50%) translateY(-6px);
+  background:rgba(2,8,18,0.97);border:1px solid var(--cyan);padding:8px 18px;
+  font-size:9px;letter-spacing:2px;color:var(--cyan);z-index:500;
+  border-radius:2px;opacity:0;transition:all 0.3s;box-shadow:var(--glow);white-space:nowrap;pointer-events:none;}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+#toast.gold-t{border-color:var(--gold);color:var(--gold);box-shadow:var(--glow-gold);}
+#toast.red-t{border-color:var(--red);color:var(--red);}
+
+/* ══════════════════════════════
+   PAGE: WORKSHOP
+══════════════════════════════ */
+#p-workshop{}
+
+/* SUIT DISPLAY */
+.suit-display{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none;}
+.suit-display::-webkit-scrollbar{display:none;}
+.suit-slot{flex-shrink:0;width:110px;background:var(--panel);border:1px solid var(--border);
+  border-radius:3px;padding:12px 8px;text-align:center;cursor:pointer;transition:all 0.25s;position:relative;}
+.suit-slot.active-suit{border-color:var(--gold);background:rgba(232,160,0,0.07);box-shadow:0 0 16px rgba(232,160,0,0.2);}
+.suit-slot:active{transform:scale(0.96);}
+.suit-slot .s-emoji{font-size:32px;display:block;margin-bottom:6px;
+  filter:drop-shadow(0 0 8px rgba(0,170,255,0.5));transition:filter 0.3s;}
+.suit-slot.active-suit .s-emoji{filter:drop-shadow(0 0 14px rgba(232,160,0,0.8));}
+.suit-slot .s-name{font-family:'Orbitron',sans-serif;font-size:8px;letter-spacing:1px;color:var(--blue);}
+.suit-slot .s-mk{font-size:7px;color:rgba(0,170,255,0.5);margin-top:2px;}
+.suit-slot .s-power{height:2px;border-radius:1px;margin-top:8px;}
+.suit-power-badge{position:absolute;top:6px;right:6px;width:7px;height:7px;border-radius:50%;}
+.spb-ok{background:#0F8;box-shadow:0 0 6px #0F8;}
+.spb-warn{background:var(--gold);box-shadow:0 0 6px var(--gold);}
+.spb-off{background:rgba(255,255,255,0.2);}
+
+/* WORKBENCH */
+.workbench{border:1px solid var(--border);border-radius:3px;background:rgba(0,8,20,0.9);
+  position:relative;margin-bottom:12px;overflow:hidden;}
+.wb-toolbar{display:flex;align-items:center;gap:6px;padding:8px 10px;
+  border-bottom:1px solid var(--border);background:rgba(0,5,15,0.8);overflow-x:auto;scrollbar-width:none;}
+.wb-toolbar::-webkit-scrollbar{display:none;}
+.tool-btn{flex-shrink:0;width:36px;height:36px;border-radius:2px;display:flex;align-items:center;justify-content:center;
+  font-size:16px;border:1px solid var(--border);background:rgba(0,170,255,0.05);cursor:pointer;transition:all 0.2s;}
+.tool-btn:active{background:rgba(0,170,255,0.2);transform:scale(0.92);}
+.tool-btn.selected-tool{border-color:var(--cyan);background:rgba(0,255,234,0.1);box-shadow:0 0 8px rgba(0,255,234,0.3);}
+.tool-divider{width:1px;height:24px;background:var(--border);flex-shrink:0;}
+.tool-label{font-size:7px;letter-spacing:1px;color:rgba(0,170,255,0.4);flex-shrink:0;}
+canvas#wb{display:block;width:100%;touch-action:none;}
+.wb-status{display:flex;justify-content:space-between;align-items:center;
+  padding:6px 10px;border-top:1px solid var(--border);background:rgba(0,5,15,0.8);}
+.wb-stat-txt{font-size:8px;letter-spacing:1px;color:rgba(0,170,255,0.5);}
+
+/* PARTS TRAY */
+.parts-tray{display:flex;gap:8px;overflow-x:auto;padding:10px;border:1px solid var(--border);
+  border-radius:3px;background:rgba(0,5,12,0.8);margin-bottom:12px;scrollbar-width:none;}
+.parts-tray::-webkit-scrollbar{display:none;}
+.tray-part{flex-shrink:0;width:62px;height:62px;border:1px solid var(--border);border-radius:3px;
+  background:rgba(0,170,255,0.05);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  cursor:pointer;gap:3px;transition:all 0.2s;position:relative;}
+.tray-part:active{transform:scale(0.92);}
+.tray-part.dragging{border-color:var(--cyan);background:rgba(0,255,234,0.1);}
+.tray-part .p-ico{font-size:22px;filter:drop-shadow(0 0 4px rgba(0,170,255,0.4));}
+.tray-part .p-lbl{font-size:6px;letter-spacing:1px;color:rgba(0,170,255,0.6);}
+.tray-part .p-qty{position:absolute;top:3px;right:4px;font-size:7px;color:var(--cyan);}
+
+/* CONTROLS ROW */
+.ctrl-row{display:flex;gap:8px;flex-wrap:wrap;}
+
+/* ══════════════════════════════
+   PAGE: SUITS
+══════════════════════════════ */
+.suit-detail-card{border:1px solid var(--border);border-radius:3px;padding:14px;margin-bottom:10px;
+  background:var(--panel);cursor:pointer;transition:all 0.2s;position:relative;overflow:hidden;}
+.suit-detail-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;}
+.suit-detail-card.mk-x::before{background:var(--gold);}
+.suit-detail-card.mk-vii::before{background:var(--cyan);}
+.suit-detail-card.war-m::before{background:var(--red);}
+.suit-detail-card.stealth::before{background:rgba(100,100,150,0.8);}
+.suit-detail-card.hulk::before{background:#00FF88;}
+.suit-detail-card:active{background:rgba(0,170,255,0.08);}
+.sdc-head{display:flex;align-items:center;gap:12px;margin-bottom:10px;}
+.sdc-icon{font-size:36px;filter:drop-shadow(0 0 10px rgba(0,170,255,0.4));}
+.sdc-info{flex:1;}
+.sdc-name{font-family:'Orbitron',sans-serif;font-size:12px;font-weight:700;color:var(--blue);letter-spacing:2px;}
+.sdc-sub{font-size:8px;color:rgba(0,170,255,0.5);margin-top:2px;letter-spacing:1px;}
+.sdc-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;}
+.sdc-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.sdc-stat{background:rgba(0,5,15,0.6);border:1px solid rgba(0,170,255,0.1);border-radius:2px;padding:7px;}
+.sdc-stat-val{font-family:'Orbitron',sans-serif;font-size:14px;font-weight:700;color:var(--cyan);}
+.sdc-stat-lbl{font-size:7px;color:rgba(0,170,255,0.5);letter-spacing:1px;margin-top:2px;}
+.suit-action-row{display:flex;gap:8px;margin-top:10px;}
+
+/* ══════════════════════════════
+   PAGE: SYSTEMS
+══════════════════════════════ */
+.sys-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;}
+.sys-card{border:1px solid var(--border);border-radius:3px;padding:12px;background:var(--panel);cursor:pointer;transition:all 0.2s;}
+.sys-card:active{background:rgba(0,170,255,0.1);}
+.sys-icon{font-size:26px;margin-bottom:8px;filter:drop-shadow(0 0 6px rgba(0,170,255,0.4));}
+.sys-name{font-family:'Orbitron',sans-serif;font-size:9px;letter-spacing:1px;color:var(--blue);}
+.sys-val{font-family:'Orbitron',sans-serif;font-size:18px;font-weight:700;color:var(--cyan);margin:4px 0;}
+.sys-trend{font-size:8px;color:rgba(0,170,255,0.5);}
+
+/* REACTOR MANUAL CONTROL */
+.reactor-panel{border:1px solid rgba(0,220,255,0.3);border-radius:3px;padding:16px;
+  background:rgba(0,8,20,0.95);text-align:center;margin-bottom:12px;position:relative;}
+.reactor-visual{display:flex;justify-content:center;margin:12px 0;}
+.r-ring{border-radius:50%;border:2px solid;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);}
+.r-wrap{position:relative;width:120px;height:120px;}
+.r-core{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:32px;height:32px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0%,var(--cyan) 30%,var(--blue) 70%,transparent 100%);
+  cursor:pointer;transition:all 0.2s;}
+.r-core:active{transform:translate(-50%,-50%) scale(1.15);}
+.reactor-sliders{display:flex;flex-direction:column;gap:10px;margin-top:12px;}
+.r-slider-row{display:flex;align-items:center;gap:10px;}
+.r-slider-lbl{font-size:8px;letter-spacing:1px;color:rgba(0,170,255,0.6);min-width:72px;}
+input[type=range]{flex:1;-webkit-appearance:none;height:3px;border-radius:2px;background:rgba(0,170,255,0.15);outline:none;}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;
+  background:var(--cyan);box-shadow:0 0 8px var(--cyan);cursor:pointer;border:2px solid rgba(0,20,40,0.8);}
+input[type=range].gold-range::-webkit-slider-thumb{background:var(--gold);box-shadow:0 0 8px var(--gold);}
+input[type=range].red-range::-webkit-slider-thumb{background:var(--red);box-shadow:0 0 8px var(--red);}
+.r-slider-val{font-size:9px;color:var(--cyan);min-width:36px;text-align:right;}
+
+/* TOGGLE SWITCHES */
+.toggle-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;}
+.toggle-item{display:flex;align-items:center;justify-content:space-between;
+  border:1px solid var(--border);border-radius:3px;padding:10px 12px;background:var(--panel);}
+.toggle-name{font-size:9px;letter-spacing:1px;color:rgba(0,170,255,0.7);}
+.toggle-sw{width:36px;height:18px;border-radius:9px;border:1px solid var(--border);
+  background:rgba(0,170,255,0.1);position:relative;cursor:pointer;transition:all 0.25s;flex-shrink:0;}
+.toggle-sw.on{background:rgba(0,255,234,0.2);border-color:var(--cyan);}
+.toggle-sw.on.gold-sw{background:rgba(232,160,0,0.2);border-color:var(--gold);}
+.toggle-knob{position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;
+  background:rgba(0,170,255,0.4);transition:all 0.25s;}
+.toggle-sw.on .toggle-knob{left:20px;background:var(--cyan);box-shadow:0 0 6px var(--cyan);}
+.toggle-sw.on.gold-sw .toggle-knob{background:var(--gold);box-shadow:0 0 6px var(--gold);}
+
+/* ══════════════════════════════
+   PAGE: BLUEPRINTS
+══════════════════════════════ */
+.blueprint-header{display:flex;gap:8px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none;}
+.blueprint-header::-webkit-scrollbar{display:none;}
+.bp-tab{flex-shrink:0;padding:8px 14px;font-size:8px;letter-spacing:2px;border:1px solid var(--border);
+  border-radius:2px;color:rgba(0,170,255,0.5);cursor:pointer;transition:all 0.2s;}
+.bp-tab.on{color:var(--cyan);border-color:var(--cyan);background:rgba(0,255,234,0.07);}
+.bp-tab:active{background:rgba(0,170,255,0.1);}
+canvas#bp-canvas{display:block;width:100%;border:1px solid rgba(0,150,200,0.2);border-radius:3px;
+  background:rgba(0,6,20,0.98);margin-bottom:10px;touch-action:none;}
+.bp-controls{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;}
+.spec-list{display:flex;flex-direction:column;gap:6px;}
+.spec-row{display:flex;justify-content:space-between;align-items:center;
+  padding:8px 12px;border:1px solid rgba(0,170,255,0.1);border-radius:2px;background:rgba(0,5,15,0.5);}
+.spec-key{font-size:8px;letter-spacing:1px;color:rgba(0,170,255,0.5);}
+.spec-val{font-family:'Orbitron',sans-serif;font-size:10px;color:var(--cyan);}
+
+/* ══════════════════════════════
+   PAGE: LOG
+══════════════════════════════ */
+.log-controls{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
+.log-area{background:rgba(0,3,10,0.97);border:1px solid var(--border);border-radius:3px;
+  padding:10px;font-size:9px;max-height:calc(100vh - 240px);overflow-y:auto;scrollbar-width:none;}
+.log-area::-webkit-scrollbar{display:none;}
+.log-entry{padding:4px 0;border-bottom:1px solid rgba(0,170,255,0.06);
+  display:flex;align-items:flex-start;gap:8px;line-height:1.5;}
+.log-ts{color:rgba(0,170,255,0.35);flex-shrink:0;font-size:8px;}
+.log-msg{color:rgba(0,200,255,0.75);}
+.log-entry.w .log-ts{color:rgba(255,184,0,0.4);}
+.log-entry.w .log-msg{color:rgba(255,200,0,0.85);}
+.log-entry.e .log-ts{color:rgba(255,50,50,0.4);}
+.log-entry.e .log-msg{color:rgba(255,80,80,0.9);}
+.log-entry.s .log-msg{color:rgba(0,255,140,0.85);}
+.log-input-row{display:flex;gap:8px;margin-top:8px;}
+#cmd-input{flex:1;background:rgba(0,5,15,0.9);border:1px solid var(--border);border-radius:2px;
+  padding:9px 12px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--cyan);outline:none;}
+#cmd-input::placeholder{color:rgba(0,170,255,0.3);}
+#cmd-input:focus{border-color:var(--cyan);box-shadow:0 0 8px rgba(0,255,234,0.2);}
+
+/* PARTICLES */
+#ptcls{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden;}
+.ptcl{position:absolute;width:1.5px;height:1.5px;border-radius:50%;background:var(--cyan);opacity:0;animation:flt linear infinite;}
+@keyframes flt{0%{opacity:0;transform:translateY(100vh) translateX(0);}10%{opacity:0.5;}90%{opacity:0.2;}100%{opacity:0;transform:translateY(-5vh) translateX(var(--dx,0px));}}
+</style>
+</head>
+<body>
+<div id="ambient"></div>
+<div id="ptcls"></div>
+
+<!-- ══ BOOT ══ -->
+<div id="boot">
+  <div class="boot-tri">
+    <svg viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="50,5 95,90 5,90" stroke="#E8A000" stroke-width="2" stroke-linejoin="round"/>
+      <polygon points="50,20 80,78 20,78" stroke="#00AAFF" stroke-width="1.5" stroke-linejoin="round" opacity="0.6"/>
+      <circle cx="50" cy="50" r="10" stroke="#00FFEE" stroke-width="2"/>
+      <circle cx="50" cy="50" r="4" fill="#00FFEE"/>
+    </svg>
+  </div>
+  <div class="boot-title">STARK</div>
+  <div class="boot-line">INDUSTRIES · WORKSHOP · MK.XVII</div>
+  <div class="boot-progress"><div class="boot-bar"></div></div>
+  <div class="boot-log-wrap">
+    <div class="boot-log-line">&gt; INITIALIZING FRIDAY AI CORE...</div>
+    <div class="boot-log-line">&gt; LOADING SUIT MANIFEST [5/5]...</div>
+    <div class="boot-log-line">&gt; ARC REACTOR ONLINE — 3.4 GJ</div>
+    <div class="boot-log-line">&gt; WORKSHOP SYSTEMS READY</div>
+    <div class="boot-log-line">&gt; BIOMETRIC SCAN: STARK, TONY ✓</div>
+    <div class="boot-log-line">&gt; WELCOME BACK, BOSS.</div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══ -->
+<div id="toast"></div>
+
+<!-- ══ APP ══ -->
+<div id="app">
+
+  <!-- TOP BAR -->
+  <div id="topbar">
+    <div class="tb-left">
+      <div>
+        <div class="tb-logo">STARK</div>
+        <div class="tb-sub">WORKSHOP · MK.XVII</div>
+      </div>
+    </div>
+    <div class="tb-right">
+      <div class="tb-time" id="clock">--:--:--</div>
+      <div class="arc-btn" onclick="arcTap()"><div class="arc-core-btn"></div></div>
+    </div>
+  </div>
+
+  <!-- NAV -->
+  <div id="nav">
+    <div class="nav-btn on" onclick="goPage('workshop',this)">⚙ WORKSHOP</div>
+    <div class="nav-btn" onclick="goPage('suits',this)">🦾 SUITS</div>
+    <div class="nav-btn" onclick="goPage('systems',this)">⚡ SYSTEMS</div>
+    <div class="nav-btn" onclick="goPage('blueprints',this)">📐 BLUEPRINTS</div>
+    <div class="nav-btn" onclick="goPage('log',this)">📋 FRIDAY LOG</div>
+  </div>
+
+  <!-- CONTENT -->
+  <div id="content">
+
+    <!-- ════ PAGE: WORKSHOP ════ -->
+    <div id="p-workshop" class="page on">
+
+      <div class="row-head"><div class="line"></div><h2>ACTIVE SUIT</h2><div class="line"></div></div>
+      <div class="suit-display" id="suit-display">
+        <!-- Populated by JS -->
+      </div>
+
+      <div class="row-head"><div class="line"></div><h2>WORKBENCH · DRAW &amp; BUILD</h2><div class="line"></div></div>
+      <div class="workbench panel">
+        <div class="corner c-tl"></div><div class="corner c-tr"></div>
+        <div class="corner c-bl"></div><div class="corner c-br"></div>
+        <div class="wb-toolbar">
+          <div class="tool-label">TOOL:</div>
+          <div class="tool-btn selected-tool" id="tool-pen" onclick="setTool('pen',this)" title="Pen">✏️</div>
+          <div class="tool-btn" id="tool-line" onclick="setTool('line',this)" title="Line">📏</div>
+          <div class="tool-btn" id="tool-rect" onclick="setTool('rect',this)" title="Rectangle">⬜</div>
+          <div class="tool-btn" id="tool-circle" onclick="setTool('circle',this)" title="Circle">⭕</div>
+          <div class="tool-divider"></div>
+          <div class="tool-label">COLOR:</div>
+          <div class="tool-btn" onclick="setColor('#00AAFF',this)" style="background:rgba(0,170,255,0.3);border-color:#00AAFF;" title="Blue">🔵</div>
+          <div class="tool-btn" onclick="setColor('#E8A000',this)" style="border-color:#E8A000;" title="Gold">🟡</div>
+          <div class="tool-btn" onclick="setColor('#FF2020',this)" style="border-color:#FF2020;" title="Red">🔴</div>
+          <div class="tool-btn" onclick="setColor('#00FFEE',this)" style="border-color:#00FFEE;" title="Cyan">🟢</div>
+          <div class="tool-btn" onclick="setColor('#FFFFFF',this)" style="border-color:#aaa;" title="White">⚪</div>
+          <div class="tool-divider"></div>
+          <div class="tool-btn" onclick="undoWB()" title="Undo">↩️</div>
+          <div class="tool-btn" onclick="clearWB()" title="Clear">🗑️</div>
+        </div>
+        <canvas id="wb" height="280"></canvas>
+        <div class="wb-status">
+          <span class="wb-stat-txt" id="wb-tool-info">TOOL: PEN · COLOR: BLUE</span>
+          <span class="wb-stat-txt" id="wb-coords">X:0 Y:0</span>
+        </div>
+      </div>
+
+      <div class="row-head"><div class="line"></div><h2>PARTS TRAY · TAP TO USE</h2><div class="line"></div></div>
+      <div class="parts-tray" id="parts-tray"></div>
+
+      <div class="row-head"><div class="line"></div><h2>ASSEMBLY ACTIONS</h2><div class="line"></div></div>
+      <div class="ctrl-row">
+        <button class="btn cyan" onclick="weldPart()">⚡ WELD</button>
+        <button class="btn gold" onclick="calibratePart()">◎ CALIBRATE</button>
+        <button class="btn" onclick="scanPart()">🔍 SCAN</button>
+        <button class="btn red" onclick="removePart()">✕ REMOVE</button>
+      </div>
+      <div style="margin-top:10px;">
+        <div class="prog-wrap">
+          <div class="prog-row"><span class="prog-lbl">WELD INTEGRITY</span><div class="prog-track"><div class="prog-fill b" id="pr-weld" style="width:0%"></div></div><span class="prog-val" id="pv-weld">0%</span></div>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-row"><span class="prog-lbl">CALIBRATION</span><div class="prog-track"><div class="prog-fill o" id="pr-cal" style="width:0%"></div></div><span class="prog-val" id="pv-cal">0%</span></div>
+        </div>
+        <div class="prog-wrap">
+          <div class="prog-row"><span class="prog-lbl">SCAN COVERAGE</span><div class="prog-track"><div class="prog-fill g" id="pr-scan" style="width:0%"></div></div><span class="prog-val" id="pv-scan">0%</span></div>
+        </div>
+      </div>
+
+    </div><!-- end workshop -->
+
+    <!-- ════ PAGE: SUITS ════ -->
+    <div id="p-suits" class="page">
+
+      <div class="row-head"><div class="line"></div><h2>SUIT INVENTORY · 5 UNITS</h2><div class="line"></div></div>
+
+      <div id="suits-list"></div><!-- JS populated -->
+
+    </div>
+
+    <!-- ════ PAGE: SYSTEMS ════ -->
+    <div id="p-systems" class="page">
+
+      <div class="row-head"><div class="line"></div><h2>REACTOR · MANUAL CONTROL</h2><div class="line"></div></div>
+      <div class="reactor-panel panel">
+        <div class="corner c-tl"></div><div class="corner c-tr"></div>
+        <div class="corner c-bl"></div><div class="corner c-br"></div>
+        <div style="font-family:Orbitron,sans-serif;font-size:9px;letter-spacing:3px;color:rgba(0,170,255,0.6);">ARC REACTOR · PALLADIUM CORE</div>
+        <div class="reactor-visual">
+          <div class="r-wrap">
+            <div style="position:absolute;inset:0;border-radius:50%;border:1.5px solid rgba(0,212,255,0.3);animation:rr1 8s linear infinite;"></div>
+            <div style="position:absolute;inset:14px;border-radius:50%;border:1.5px dashed rgba(0,255,234,0.35);animation:rr2 5s linear infinite;"></div>
+            <div style="position:absolute;inset:26px;border-radius:50%;border:1.5px solid rgba(0,212,255,0.5);animation:rr1 3s linear infinite;"></div>
+            <div style="position:absolute;inset:40px;border-radius:50%;border:2px solid rgba(255,255,255,0.7);animation:rr2 2s linear infinite;"></div>
+            <div class="r-core" id="r-core" onclick="reactorBoost()"></div>
+          </div>
+        </div>
+        <div style="font-family:Orbitron,sans-serif;font-size:20px;font-weight:900;color:var(--cyan);text-shadow:0 0 12px var(--cyan);" id="reactor-out">3.40 GJ</div>
+        <div style="font-size:8px;color:rgba(0,170,255,0.5);margin-top:3px;">TAP CORE TO BOOST · DRAG SLIDERS TO CONTROL</div>
+        <div class="reactor-sliders">
+          <div class="r-slider-row">
+            <span class="r-slider-lbl">OUTPUT</span>
+            <input type="range" min="0" max="100" value="85" id="sl-output" oninput="updateReactor('output',this.value)">
+            <span class="r-slider-val" id="sv-output">85%</span>
+          </div>
+          <div class="r-slider-row">
+            <span class="r-slider-lbl">FREQUENCY</span>
+            <input type="range" min="0" max="100" value="60" class="gold-range" id="sl-freq" oninput="updateReactor('freq',this.value)">
+            <span class="r-slider-val" id="sv-freq">60 Hz</span>
+          </div>
+          <div class="r-slider-row">
+            <span class="r-slider-lbl">CONTAINMENT</span>
+            <input type="range" min="50" max="100" value="95" class="red-range" id="sl-cont" oninput="updateReactor('cont',this.value)">
+            <span class="r-slider-val" id="sv-cont">95%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="row-head"><div class="line"></div><h2>LIVE READINGS</h2><div class="line"></div></div>
+      <div class="sys-grid">
+        <div class="sys-card" onclick="toggleSysDetail('temp')"><div class="sys-icon">🌡️</div><div class="sys-name">TEMPERATURE</div><div class="sys-val" id="sys-temp">312K</div><div class="sys-trend">▲ +2K from baseline</div></div>
+        <div class="sys-card" onclick="toggleSysDetail('power')"><div class="sys-icon">⚡</div><div class="sys-name">POWER DRAW</div><div class="sys-val" id="sys-pow">2.8 GJ</div><div class="sys-trend">▼ NOMINAL</div></div>
+        <div class="sys-card" onclick="toggleSysDetail('speed')"><div class="sys-icon">💨</div><div class="sys-name">THRUST VEC</div><div class="sys-val" id="sys-spd">4200 N</div><div class="sys-trend">◼ STANDBY</div></div>
+        <div class="sys-card" onclick="toggleSysDetail('shield')"><div class="sys-icon">🛡️</div><div class="sys-name">SHIELD INT.</div><div class="sys-val" id="sys-shd">98%</div><div class="sys-trend">▲ OPTIMAL</div></div>
+      </div>
+
+      <div class="row-head"><div class="line"></div><h2>SYSTEM TOGGLES</h2><div class="line"></div></div>
+      <div class="toggle-grid" id="toggle-grid"></div>
+
+      <div class="row-head"><div class="line"></div><h2>ENERGY ALLOCATION</h2><div class="line"></div></div>
+      <div id="energy-sliders"></div>
+
+    </div>
+
+    <!-- ════ PAGE: BLUEPRINTS ════ -->
+    <div id="p-blueprints" class="page">
+
+      <div class="blueprint-header" id="bp-tabs"></div>
+      <canvas id="bp-canvas" height="260" touch-action="none"></canvas>
+      <div class="bp-controls">
+        <button class="btn sm cyan" onclick="bpZoom(1.2)">+ ZOOM IN</button>
+        <button class="btn sm" onclick="bpZoom(0.8)">- ZOOM OUT</button>
+        <button class="btn sm gold" onclick="bpRotate()">↻ ROTATE</button>
+        <button class="btn sm" onclick="bpReset()">⊡ RESET</button>
+      </div>
+
+      <div class="row-head"><div class="line"></div><h2>SPECIFICATIONS</h2><div class="line"></div></div>
+      <div class="spec-list" id="spec-list"></div>
+
+    </div>
+
+    <!-- ════ PAGE: LOG ════ -->
+    <div id="p-log" class="page">
+      <div class="row-head"><div class="line"></div><h2>FRIDAY AI · SYSTEM LOG</h2><div class="line"></div></div>
+      <div class="log-controls">
+        <button class="btn sm" onclick="filterLog('all')">ALL</button>
+        <button class="btn sm cyan" onclick="filterLog('s')">✓ OK</button>
+        <button class="btn sm gold" onclick="filterLog('w')">⚠ WARN</button>
+        <button class="btn sm red" onclick="filterLog('e')">✕ ERROR</button>
+        <button class="btn sm" onclick="clearLog()">🗑 CLEAR</button>
+      </div>
+      <div class="log-area" id="log-area"></div>
+      <div class="log-input-row">
+        <input type="text" id="cmd-input" placeholder="&gt; ENTER COMMAND..." maxlength="80"
+          onkeydown="if(event.key==='Enter')sendCmd()">
+        <button class="btn cyan" onclick="sendCmd()">SEND</button>
+      </div>
+    </div>
+
+  </div><!-- content -->
+</div><!-- app -->
+
+<style>
+@keyframes rr1{to{transform:rotate(360deg);}}
+@keyframes rr2{to{transform:rotate(-360deg);}}
+#r-core{
+  box-shadow:0 0 20px var(--cyan),0 0 40px rgba(0,212,255,0.4),0 0 80px rgba(0,212,255,0.15);
+  animation:rcp 2s ease infinite;
+}
+@keyframes rcp{0%,100%{box-shadow:0 0 20px var(--cyan),0 0 40px rgba(0,212,255,0.3);}50%{box-shadow:0 0 35px var(--cyan),0 0 70px rgba(0,255,234,0.6);}}
+</style>
+
+<script>
+// ═══════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════
+const SUITS = [
+  {id:'mk-x', name:'IRON MAN MK-X', sub:'Primary Combat Armor · Nano-titanium Alloy', icon:'🤖', mk:'MK-X', status:'ACTIVE',
+   power:98, speed:1840, armor:94, weapon:87, alt:320,
+   tags:[{t:'ACTIVE',c:'ok'},{t:'MK-X',c:'blue'},{t:'NANO',c:'warn'}],
+   specs:{HEIGHT:'213 cm',WEIGHT:'25 kg',SPEED:'MACH 3.2',POWER:'3.4 GJ',ARMOR:'NANO-TITANIUM',AI:'FRIDAY'}},
+  {id:'mk-vii', name:'IRON MAN MK-VII', sub:'Backup Assault Unit · Classic Iron', icon:'🦾', mk:'MK-VII', status:'STANDBY',
+   power:76, speed:1600, armor:88, weapon:92, alt:280,
+   tags:[{t:'STANDBY',c:'warn'},{t:'MK-VII',c:'blue'},{t:'CLASSIC',c:'blue'}],
+   specs:{HEIGHT:'211 cm',WEIGHT:'28 kg',SPEED:'MACH 2.6',POWER:'2.8 GJ',ARMOR:'TITANIUM',AI:'JARVIS'}},
+  {id:'war-m', name:'WAR MACHINE', sub:'Heavy Weapons Platform · Col. Rhodes', icon:'⚔️', mk:'MK-IV', status:'ARMED',
+   power:85, speed:1200, armor:99, weapon:99, alt:240,
+   tags:[{t:'ARMED',c:'err'},{t:'HEAVY',c:'err'},{t:'RHODES',c:'blue'}],
+   specs:{HEIGHT:'215 cm',WEIGHT:'42 kg',SPEED:'MACH 1.8',POWER:'3.1 GJ',ARMOR:'VIBRANIUM COMP.',AI:'STRIKER'}},
+  {id:'stealth', name:'STEALTH ARMOR', sub:'Covert Operations · Signal-dark', icon:'🕵️', mk:'MK-IX', status:'OFFLINE',
+   power:65, speed:1700, armor:72, weapon:78, alt:310,
+   tags:[{t:'OFFLINE',c:'err'},{t:'STEALTH',c:'blue'},{t:'MK-IX',c:'blue'}],
+   specs:{HEIGHT:'212 cm',WEIGHT:'22 kg',SPEED:'MACH 3.0',POWER:'2.4 GJ',ARMOR:'CHROMIUM',AI:'GHOST'}},
+  {id:'hulk', name:'HULKBUSTER MK-II', sub:'Anti-Hulk / Heavy Load Frame', icon:'👊', mk:'MK-II', status:'STANDBY',
+   power:90, speed:420, armor:100, weapon:95, alt:80,
+   tags:[{t:'STANDBY',c:'warn'},{t:'HULK',c:'err'},{t:'HEAVY',c:'err'}],
+   specs:{HEIGHT:'480 cm',WEIGHT:'1800 kg',SPEED:'120 km/h',POWER:'8.0 GJ',ARMOR:'ULTRA-STEEL',AI:'VERONICA'}},
+];
+
+const PARTS = [
+  {ico:'🚀',lbl:'THRUSTER',qty:4},{ico:'⚙️',lbl:'GEAR BOX',qty:2},{ico:'🔩',lbl:'BOLTS',qty:32},
+  {ico:'🛡️',lbl:'PANEL',qty:12},{ico:'🔋',lbl:'CELL',qty:6},{ico:'💡',lbl:'SENSOR',qty:8},
+  {ico:'🔌',lbl:'CONNECTOR',qty:5},{ico:'🌀',lbl:'TURBINE',qty:2},{ico:'🦴',lbl:'EXOFRAME',qty:1},
+  {ico:'🔧',lbl:'SERVO',qty:14},{ico:'📡',lbl:'ANTENNA',qty:3},{ico:'💎',lbl:'CRYSTAL',qty:1},
+];
+
+const TOGGLES = [
+  {id:'repulsor',name:'REPULSOR',on:true,gold:false},
+  {id:'jarvis',name:'FRIDAY AI',on:true,gold:true},
+  {id:'stealth_t',name:'STEALTH MODE',on:false,gold:false},
+  {id:'shield_t',name:'SHIELD',on:true,gold:false},
+  {id:'thermal',name:'THERMAL SCAN',on:false,gold:false},
+  {id:'weapons',name:'WEAPONS ARM',on:false,gold:false},
+  {id:'auto_fly',name:'AUTO FLIGHT',on:true,gold:true},
+  {id:'neural',name:'NEURAL LINK',on:true,gold:false},
+];
+
+const BLUEPRINTS = [
+  {name:'MK-X SUIT', specs:{HEIGHT:'213cm',WINGSPAN:'N/A',WEIGHT:'25 kg',ALLOY:'NANO-TITANIUM',POWER:'3.4 GJ',PARTS:'247'}},
+  {name:'STARK JET', specs:{LENGTH:'28m',WINGSPAN:'18m',SPEED:'MACH 12',THRUST:'440 kN',RANGE:'UNLIMITED',WEIGHT:'9800 kg'}},
+  {name:'REPULSOR', specs:{BEAM:'PLASMA',RANGE:'400m',POWER:'180 kW',CHARGE:'0.8s',FIRE_RATE:'3/s',HEAT:'2400°C'}},
+  {name:'RACE CAR', specs:{LENGTH:'4.8m',POWER:'1200 HP',TORQUE:'1800 Nm',TOP_SPEED:'420 km/h',FUEL:'ARC CELL',WEIGHT:'680 kg'}},
+  {name:'HELICARRIER', specs:{LENGTH:'320m',CARRIERS:'4',REACTORS:'4×ARC',CREW:'2000',ALT:'8000m',SHIELD:'ENERGY GRID'}},
+];
+
+let activeSuitIdx = 0;
+let activeBpIdx = 0;
+let bpAngle = 0;
+let bpScale = 1;
+let logEntries = [];
+let logFilter = 'all';
+
+// ═══════════════════════════════════════
+// BOOT & CLOCK
+// ═══════════════════════════════════════
+setTimeout(()=>document.getElementById('boot').classList.add('off'), 2700);
+
+function tick(){
+  const now=new Date();
+  document.getElementById('clock').textContent=
+    String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+':'+String(now.getSeconds()).padStart(2,'0');
+}
+setInterval(tick,1000); tick();
+
+// Particles
+const pw=document.getElementById('ptcls');
+for(let i=0;i<18;i++){
+  const p=document.createElement('div');p.className='ptcl';
+  p.style.cssText=`left:${Math.random()*100}%;animation-duration:${7+Math.random()*12}s;animation-delay:${Math.random()*10}s;--dx:${(Math.random()-0.5)*80}px`;
+  pw.appendChild(p);
+}
+
+// ═══════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════
+let toastT=null;
+function toast(msg, type='', dur=2400){
+  const el=document.getElementById('toast');
+  el.className=''; el.textContent=msg;
+  if(type) el.classList.add(type+'-t');
+  el.classList.add('show');
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('show'),dur);
+}
+
+// ═══════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════
+function goPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('on'));
+  document.getElementById('p-'+id).classList.add('on');
+  el.classList.add('on');
+  if(id==='blueprints') setTimeout(drawBP,100);
+  if(id==='systems') setTimeout(buildSysPage,50);
+}
+
+// ═══════════════════════════════════════
+// SUIT DISPLAY (workshop)
+// ═══════════════════════════════════════
+function buildSuitDisplay(){
+  const cont=document.getElementById('suit-display');
+  cont.innerHTML='';
+  SUITS.forEach((s,i)=>{
+    const pct=s.power;
+    const gradColor=i===activeSuitIdx?'var(--gold)':'var(--cyan)';
+    cont.innerHTML+=`
+    <div class="suit-slot ${s.id} ${i===activeSuitIdx?'active-suit':''}" onclick="selectSuit(${i})">
+      <div class="suit-power-badge ${s.status==='ACTIVE'||s.status==='ARMED'?'spb-ok':s.status==='STANDBY'?'spb-warn':'spb-off'}"></div>
+      <span class="s-emoji">${s.icon}</span>
+      <div class="s-name">${s.mk}</div>
+      <div class="s-mk">${s.status}</div>
+      <div class="s-power" style="background:linear-gradient(90deg,${gradColor} ${pct}%,rgba(0,170,255,0.1) ${pct}%);"></div>
+    </div>`;
+  });
+}
+buildSuitDisplay();
+
+function selectSuit(i){
+  activeSuitIdx=i;
+  buildSuitDisplay();
+  toast('SUIT SELECTED: '+SUITS[i].mk, 'gold');
+  addLog('SUIT ACTIVATED: '+SUITS[i].name,'s');
+}
+
+// ═══════════════════════════════════════
+// PARTS TRAY
+// ═══════════════════════════════════════
+function buildPartsTray(){
+  const tray=document.getElementById('parts-tray');
+  tray.innerHTML='';
+  PARTS.forEach(p=>{
+    tray.innerHTML+=`
+    <div class="tray-part" onclick="usePart('${p.lbl}')">
+      <span class="p-qty">×${p.qty}</span>
+      <span class="p-ico">${p.ico}</span>
+      <span class="p-lbl">${p.lbl}</span>
+    </div>`;
+  });
+}
+buildPartsTray();
+
+function usePart(name){ toast('PART LOADED: '+name); addLog('LOADED COMPONENT: '+name,'s'); drawPartOnWB(name); }
+
+// ═══════════════════════════════════════
+// WORKBENCH CANVAS (MANUAL DRAW)
+// ═══════════════════════════════════════
+const wbEl=document.getElementById('wb');
+const wbCtx=wbEl.getContext('2d');
+let wbW,wbH;
+let drawTool='pen', drawColor='#00AAFF';
+let isDrawing=false, lastX=0, lastY=0;
+let startX=0, startY=0;
+let wbHistory=[];
+let wbSnapshot=null;
+const partEmojis={'THRUSTER':'🚀','GEAR BOX':'⚙️','BOLTS':'🔩','PANEL':'🛡️','CELL':'🔋','SENSOR':'💡',
+  'CONNECTOR':'🔌','TURBINE':'🌀','EXOFRAME':'🦴','SERVO':'🔧','ANTENNA':'📡','CRYSTAL':'💎'};
+
+function resizeWB(){
+  wbW=wbEl.offsetWidth; wbH=280;
+  wbEl.width=wbW*window.devicePixelRatio; wbEl.height=wbH*window.devicePixelRatio;
+  wbCtx.scale(window.devicePixelRatio,window.devicePixelRatio);
+  drawWBBackground(); redrawWBHistory();
+}
+window.addEventListener('resize',resizeWB);
+setTimeout(resizeWB,200);
+
+function drawWBBackground(){
+  wbCtx.fillStyle='rgba(0,8,22,0.98)'; wbCtx.fillRect(0,0,wbW,wbH);
+  wbCtx.strokeStyle='rgba(0,120,200,0.08)'; wbCtx.lineWidth=0.5;
+  for(let x=0;x<wbW;x+=20){wbCtx.beginPath();wbCtx.moveTo(x,0);wbCtx.lineTo(x,wbH);wbCtx.stroke();}
+  for(let y=0;y<wbH;y+=20){wbCtx.beginPath();wbCtx.moveTo(0,y);wbCtx.lineTo(wbW,y);wbCtx.stroke();}
+  // Center cross
+  wbCtx.strokeStyle='rgba(0,170,255,0.12)'; wbCtx.lineWidth=1; wbCtx.setLineDash([4,8]);
+  wbCtx.beginPath();wbCtx.moveTo(wbW/2,0);wbCtx.lineTo(wbW/2,wbH);wbCtx.stroke();
+  wbCtx.beginPath();wbCtx.moveTo(0,wbH/2);wbCtx.lineTo(wbW,wbH/2);wbCtx.stroke();
+  wbCtx.setLineDash([]);
+}
+
+function getPos(e){
+  const rect=wbEl.getBoundingClientRect();
+  const src=e.touches?e.touches[0]:e;
+  return {x:src.clientX-rect.left, y:src.clientY-rect.top};
+}
+
+wbEl.addEventListener('mousedown', e=>{isDrawing=true; const p=getPos(e); lastX=startX=p.x; lastY=startY=p.y; wbSnapshot=wbCtx.getImageData(0,0,wbEl.width,wbEl.height);});
+wbEl.addEventListener('touchstart', e=>{e.preventDefault(); isDrawing=true; const p=getPos(e); lastX=startX=p.x; lastY=startY=p.y; wbSnapshot=wbCtx.getImageData(0,0,wbEl.width,wbEl.height);},{passive:false});
+
+wbEl.addEventListener('mousemove', e=>{if(!isDrawing)return; const p=getPos(e); doStroke(p.x,p.y); document.getElementById('wb-coords').textContent=`X:${Math.floor(p.x)} Y:${Math.floor(p.y)}`;});
+wbEl.addEventListener('touchmove', e=>{e.preventDefault(); if(!isDrawing)return; const p=getPos(e); doStroke(p.x,p.y); document.getElementById('wb-coords').textContent=`X:${Math.floor(p.x)} Y:${Math.floor(p.y)}`;},{passive:false});
+
+wbEl.addEventListener('mouseup', e=>{if(!isDrawing)return; const p=getPos(e); finishStroke(p.x,p.y); isDrawing=false;});
+wbEl.addEventListener('touchend', e=>{e.preventDefault(); if(!isDrawing)return; const p=e.changedTouches[0]; const rect=wbEl.getBoundingClientRect(); finishStroke(p.clientX-rect.left,p.clientY-rect.top); isDrawing=false;},{passive:false});
+
+function doStroke(x,y){
+  if(drawTool==='pen'){
+    wbCtx.strokeStyle=drawColor; wbCtx.lineWidth=2.5; wbCtx.lineCap='round'; wbCtx.lineJoin='round';
+    wbCtx.shadowColor=drawColor; wbCtx.shadowBlur=6;
+    wbCtx.beginPath(); wbCtx.moveTo(lastX,lastY); wbCtx.lineTo(x,y); wbCtx.stroke();
+    wbCtx.shadowBlur=0; lastX=x; lastY=y;
+  } else if(drawTool==='line'||drawTool==='rect'||drawTool==='circle'){
+    wbCtx.putImageData(wbSnapshot,0,0);
+    wbCtx.strokeStyle=drawColor; wbCtx.lineWidth=2; wbCtx.lineCap='round';
+    wbCtx.shadowColor=drawColor; wbCtx.shadowBlur=8;
+    if(drawTool==='line'){wbCtx.beginPath();wbCtx.moveTo(startX,startY);wbCtx.lineTo(x,y);wbCtx.stroke();}
+    else if(drawTool==='rect'){wbCtx.strokeRect(startX,startY,x-startX,y-startY);}
+    else if(drawTool==='circle'){const r=Math.hypot(x-startX,y-startY);wbCtx.beginPath();wbCtx.arc(startX,startY,r,0,Math.PI*2);wbCtx.stroke();}
+    wbCtx.shadowBlur=0;
+  }
+}
+function finishStroke(x,y){
+  doStroke(x,y);
+  wbHistory.push(wbCtx.getImageData(0,0,wbEl.width,wbEl.height));
+  if(wbHistory.length>20) wbHistory.shift();
+}
+
+function setTool(t,el){
+  drawTool=t;
+  document.querySelectorAll('.tool-btn').forEach(b=>b.classList.remove('selected-tool'));
+  el.classList.add('selected-tool');
+  document.getElementById('wb-tool-info').textContent='TOOL: '+t.toUpperCase()+' · COLOR: '+drawColor.replace('#','');
+}
+
+function setColor(c,el){
+  drawColor=c;
+  document.getElementById('wb-tool-info').textContent='TOOL: '+drawTool.toUpperCase()+' · COLOR: '+c.replace('#','');
+}
+
+function undoWB(){
+  if(wbHistory.length>1){wbHistory.pop(); wbCtx.putImageData(wbHistory[wbHistory.length-1],0,0);}
+  else{wbHistory=[]; resizeWB();}
+  toast('UNDO');
+}
+function clearWB(){ wbHistory=[]; resizeWB(); toast('CANVAS CLEARED'); addLog('WORKBENCH CLEARED','w'); }
+function redrawWBHistory(){ if(wbHistory.length) wbCtx.putImageData(wbHistory[wbHistory.length-1],0,0); }
+
+function drawPartOnWB(name){
+  const ico=partEmojis[name]||'⚙️';
+  wbCtx.font='28px serif'; wbCtx.textAlign='center'; wbCtx.textBaseline='middle';
+  wbCtx.shadowColor=drawColor; wbCtx.shadowBlur=16;
+  const x=50+Math.random()*(wbW-100), y=40+Math.random()*(wbH-80);
+  wbCtx.fillText(ico,x,y);
+  // Crosshair around it
+  wbCtx.strokeStyle=drawColor; wbCtx.lineWidth=1; wbCtx.shadowBlur=0;
+  wbCtx.setLineDash([3,6]);
+  wbCtx.beginPath();wbCtx.arc(x,y,22,0,Math.PI*2);wbCtx.stroke();
+  wbCtx.setLineDash([]);
+  wbHistory.push(wbCtx.getImageData(0,0,wbEl.width,wbEl.height));
+}
+
+// ASSEMBLY ACTIONS
+function setProgress(id,val){
+  document.getElementById('pr-'+id).style.width=val+'%';
+  document.getElementById('pv-'+id).textContent=val+'%';
+}
+
+let weldPct=0, calPct=0, scanPct=0;
+function weldPart(){
+  weldPct=Math.min(100,weldPct+Math.floor(10+Math.random()*15));
+  setProgress('weld',weldPct); toast('⚡ WELD APPLIED +'+Math.floor(weldPct)+'%');
+  addLog(`WELD OPERATION — INTEGRITY: ${weldPct}%`,'s');
+}
+function calibratePart(){
+  calPct=Math.min(100,calPct+Math.floor(8+Math.random()*18));
+  setProgress('cal',calPct); toast('◎ CALIBRATED TO '+calPct+'%','gold');
+  addLog(`CALIBRATION — ACCURACY: ${calPct}%`,'s');
+}
+function scanPart(){
+  scanPct=Math.min(100,scanPct+Math.floor(12+Math.random()*20));
+  setProgress('scan',scanPct); toast('🔍 SCAN '+scanPct+'%');
+  addLog(`SCAN COVERAGE: ${scanPct}%`,'s');
+}
+function removePart(){
+  weldPct=Math.max(0,weldPct-20); calPct=Math.max(0,calPct-15); scanPct=Math.max(0,scanPct-10);
+  setProgress('weld',weldPct); setProgress('cal',calPct); setProgress('scan',scanPct);
+  toast('PART REMOVED','red'); addLog('COMPONENT REMOVED FROM ASSEMBLY','w');
+}
+
+// ═══════════════════════════════════════
+// SUITS PAGE
+// ═══════════════════════════════════════
+function buildSuitsPage(){
+  const cont=document.getElementById('suits-list');
+  cont.innerHTML='';
+  SUITS.forEach((s,i)=>{
+    const statsHTML=`
+    <div class="sdc-stats">
+      ${Object.entries({POWER:s.power+'%',SPEED:s.speed+' km/h',ARMOR:s.armor+'%',WEAPONS:s.weapon+'%'}).map(([k,v])=>`
+      <div class="sdc-stat"><div class="sdc-stat-val">${v}</div><div class="sdc-stat-lbl">${k}</div></div>`).join('')}
+    </div>`;
+    const tagsHTML=s.tags.map(t=>`<span class="tag ${t.c}">${t.t}</span>`).join('');
+    cont.innerHTML+=`
+    <div class="suit-detail-card ${s.id}" onclick="activateSuit(${i})">
+      <div class="sdc-head">
+        <div class="sdc-icon">${s.icon}</div>
+        <div class="sdc-info">
+          <div class="sdc-name">${s.name}</div>
+          <div class="sdc-sub">${s.sub}</div>
+        </div>
+      </div>
+      <div class="sdc-tags">${tagsHTML}</div>
+      ${statsHTML}
+      <div class="suit-action-row">
+        <button class="btn sm cyan" onclick="event.stopPropagation();deployFromSuits(${i})">⚡ DEPLOY</button>
+        <button class="btn sm gold" onclick="event.stopPropagation();repairSuit(${i})">🔧 REPAIR</button>
+        <button class="btn sm" onclick="event.stopPropagation();viewSchematic(${i})">📐 SCHEMATIC</button>
+      </div>
+    </div>`;
+  });
+}
+buildSuitsPage();
+
+function activateSuit(i){ activeSuitIdx=i; buildSuitDisplay(); toast('ACTIVATED: '+SUITS[i].name,'gold'); addLog('SUIT ACTIVATED: '+SUITS[i].name,'s'); }
+function deployFromSuits(i){ toast('🚀 DEPLOYING: '+SUITS[i].mk,'gold'); addLog('DEPLOY COMMAND: '+SUITS[i].name,'s'); }
+function repairSuit(i){ toast('🔧 REPAIR INITIATED: '+SUITS[i].mk); addLog('REPAIR QUEUED: '+SUITS[i].name,'w'); }
+function viewSchematic(i){
+  activeBpIdx=i; goPage('blueprints',document.querySelectorAll('.nav-btn')[3]);
+  setTimeout(()=>{ document.querySelectorAll('#bp-tabs .bp-tab')[i]?.click(); drawBP(); },200);
+}
+
+// ═══════════════════════════════════════
+// SYSTEMS PAGE
+// ═══════════════════════════════════════
+function buildSysPage(){
+  buildToggleGrid(); buildEnergySliders();
+}
+function buildToggleGrid(){
+  const g=document.getElementById('toggle-grid'); if(!g)return; g.innerHTML='';
+  TOGGLES.forEach(t=>{
+    g.innerHTML+=`
+    <div class="toggle-item">
+      <span class="toggle-name">${t.name}</span>
+      <div class="toggle-sw ${t.on?'on':''} ${t.gold?'gold-sw':''}" onclick="flipToggle('${t.id}',this)">
+        <div class="toggle-knob"></div>
+      </div>
+    </div>`;
+  });
+}
+function flipToggle(id,el){
+  const t=TOGGLES.find(x=>x.id===id); if(!t)return;
+  t.on=!t.on; el.classList.toggle('on',t.on);
+  toast((t.on?'ON':'OFF')+': '+t.name, t.on?'':'red');
+  addLog(`${t.name}: ${t.on?'ENABLED':'DISABLED'}`, t.on?'s':'w');
+}
+function buildEnergySliders(){
+  const cont=document.getElementById('energy-sliders'); if(!cont)return;
+  const systems=[
+    {lbl:'PROPULSION',val:85,cls:'b'},{lbl:'WEAPONS',val:55,cls:'r'},
+    {lbl:'SHIELDS',val:75,cls:'g'},{lbl:'SENSORS',val:90,cls:'o'},
+    {lbl:'AI CORE',val:95,cls:'p'},{lbl:'LIFE SUPPORT',val:100,cls:'g'},
+  ];
+  cont.innerHTML='';
+  systems.forEach((s,i)=>{
+    cont.innerHTML+=`
+    <div class="prog-wrap">
+      <div class="prog-row">
+        <span class="prog-lbl">${s.lbl}</span>
+        <div class="prog-track" style="height:6px;cursor:pointer;" onclick="nudgeEnergy(${i},this,event)">
+          <div class="prog-fill ${s.cls}" id="ef-${i}" style="width:${s.val}%"></div>
+        </div>
+        <span class="prog-val" id="ev-${i}">${s.val}%</span>
+      </div>
+    </div>`;
+  });
+  // Add range sliders below
+  systems.forEach((s,i)=>{
+    const row=document.createElement('div');row.className='r-slider-row';row.style='margin-bottom:8px;';
+    row.innerHTML=`
+      <span class="r-slider-lbl">${s.lbl}</span>
+      <input type="range" min="0" max="100" value="${s.val}" oninput="updateEnergy(${i},this.value)">
+      <span class="r-slider-val" id="esv-${i}">${s.val}%</span>`;
+    cont.appendChild(row);
+  });
+}
+function updateEnergy(i,val){
+  const fill=document.getElementById('ef-'+i);
+  const valEl=document.getElementById('ev-'+i);
+  const svEl=document.getElementById('esv-'+i);
+  if(fill) fill.style.width=val+'%';
+  if(valEl) valEl.textContent=val+'%';
+  if(svEl) svEl.textContent=val+'%';
+}
+function nudgeEnergy(i,track,e){
+  const rect=track.getBoundingClientRect();
+  const pct=Math.round((e.clientX-rect.left)/rect.width*100);
+  updateEnergy(i,Math.max(0,Math.min(100,pct)));
+}
+
+// REACTOR
+function updateReactor(type,val){
+  if(type==='output'){document.getElementById('sv-output').textContent=val+'%'; const gj=(val/100*4).toFixed(2); document.getElementById('reactor-out').textContent=gj+' GJ';}
+  if(type==='freq'){document.getElementById('sv-freq').textContent=val+' Hz';}
+  if(type==='cont'){document.getElementById('sv-cont').textContent=val+'%'; if(val<65){toast('⚠ CONTAINMENT CRITICAL!','red');addLog('CONTAINMENT BELOW SAFE THRESHOLD','e');}}
+  addLog(`REACTOR ${type.toUpperCase()}: ${val}`,'s');
+}
+function reactorBoost(){
+  toast('⚡ REACTOR BOOST — SURGE APPLIED','gold');
+  addLog('MANUAL REACTOR BOOST ACTIVATED — 0.4 GJ SURGE','w');
+  const o=document.getElementById('sl-output');
+  if(o){o.value=Math.min(100,parseInt(o.value)+8);updateReactor('output',o.value);}
+}
+function toggleSysDetail(s){ toast('DIAGNOSTIC: '+s.toUpperCase()); addLog('SYSTEM DIAGNOSTIC: '+s.toUpperCase(),'s'); }
+
+// ═══════════════════════════════════════
+// BLUEPRINTS
+// ═══════════════════════════════════════
+function buildBPTabs(){
+  const cont=document.getElementById('bp-tabs'); if(!cont)return;
+  cont.innerHTML='';
+  BLUEPRINTS.forEach((b,i)=>{
+    cont.innerHTML+=`<div class="bp-tab ${i===activeBpIdx?'on':''}" onclick="selectBP(${i},this)">${b.name}</div>`;
+  });
+  buildSpecList();
+}
+buildBPTabs();
+function selectBP(i,el){
+  activeBpIdx=i; bpAngle=0; bpScale=1;
+  document.querySelectorAll('.bp-tab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on'); drawBP(); buildSpecList();
+}
+function buildSpecList(){
+  const cont=document.getElementById('spec-list'); if(!cont)return;
+  const specs=BLUEPRINTS[activeBpIdx].specs; cont.innerHTML='';
+  Object.entries(specs).forEach(([k,v])=>{
+    cont.innerHTML+=`<div class="spec-row"><span class="spec-key">${k.replace(/_/g,' ')}</span><span class="spec-val">${v}</span></div>`;
+  });
+}
+
+const bpC=document.getElementById('bp-canvas');
+const bpCtx=bpC.getContext('2d');
+let bpW,bpH;
+function resizeBP(){bpW=bpC.offsetWidth;bpH=260;bpC.width=bpW*window.devicePixelRatio;bpC.height=bpH*window.devicePixelRatio;bpCtx.scale(window.devicePixelRatio,window.devicePixelRatio);drawBP();}
+window.addEventListener('resize',resizeBP);
+setTimeout(resizeBP,300);
+
+// Pan/Pinch
+let bpTouch1=null,bpTouch2=null,bpLastDist=0,bpPanX=0,bpPanY=0,bpLastPan=null;
+bpC.addEventListener('touchstart',e=>{
+  e.preventDefault();
+  if(e.touches.length===1){bpLastPan={x:e.touches[0].clientX,y:e.touches[0].clientY};}
+  if(e.touches.length===2){bpLastDist=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);}
+},{passive:false});
+bpC.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  if(e.touches.length===1&&bpLastPan){
+    bpPanX+=e.touches[0].clientX-bpLastPan.x; bpPanY+=e.touches[0].clientY-bpLastPan.y;
+    bpLastPan={x:e.touches[0].clientX,y:e.touches[0].clientY}; drawBP();
+  }
+  if(e.touches.length===2){
+    const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
+    bpScale*=(d/bpLastDist); bpScale=Math.max(0.3,Math.min(4,bpScale));
+    bpLastDist=d; drawBP();
+  }
+},{passive:false});
+bpC.addEventListener('touchend',e=>{bpLastPan=null;});
+
+function drawBP(){
+  if(!bpW||!bpH)return;
+  const ctx=bpCtx,w=bpW,h=bpH,cx=w/2+bpPanX,cy=h/2+bpPanY;
+  ctx.clearRect(0,0,w,h);
+  ctx.fillStyle='rgba(0,5,20,0.98)'; ctx.fillRect(0,0,w,h);
+  // Blueprint grid
+  ctx.strokeStyle='rgba(0,80,160,0.18)'; ctx.lineWidth=0.5;
+  for(let x=-w;x<w*2;x+=18){ctx.beginPath();ctx.moveTo(cx+x,0);ctx.lineTo(cx+x,h);ctx.stroke();}
+  for(let y=-h;y<h*2;y+=18){ctx.beginPath();ctx.moveTo(0,cy+y);ctx.lineTo(w,cy+y);ctx.stroke();}
+
+  ctx.save(); ctx.translate(cx,cy); ctx.rotate(bpAngle); ctx.scale(bpScale,bpScale);
+  const idx=activeBpIdx;
+
+  if(idx===0) drawBPSuit(ctx);
+  else if(idx===1) drawBPJet(ctx);
+  else if(idx===2) drawBPRepulsor(ctx);
+  else if(idx===3) drawBPCar(ctx);
+  else if(idx===4) drawBPHelicenter(ctx);
+
+  ctx.restore();
+
+  // Overlay text
+  ctx.fillStyle='rgba(0,140,200,0.5)'; ctx.font='8px Share Tech Mono';
+  ctx.textAlign='left'; ctx.fillText('STARK INDUSTRIES · '+BLUEPRINTS[activeBpIdx].name,8,14);
+  ctx.textAlign='right'; ctx.fillText('SCALE: '+bpScale.toFixed(2)+'x · ROT: '+Math.round(bpAngle*57.3)+'°',w-8,14);
+  // Scan line
+  const sly=(Date.now()/15)%h;
+  ctx.strokeStyle='rgba(0,200,255,0.08)'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(0,sly); ctx.lineTo(w,sly); ctx.stroke();
+}
+
+function bp(ctx,fn){ ctx.strokeStyle='rgba(0,180,255,0.75)'; ctx.lineWidth=1.5; ctx.lineCap='round'; ctx.shadowColor='rgba(0,180,255,0.5)'; ctx.shadowBlur=6; fn(); ctx.shadowBlur=0; }
+function bpDash(ctx,fn){ ctx.setLineDash([3,6]); bp(ctx,fn); ctx.setLineDash([]); }
+function bpTxt(ctx,t,x,y,col){ ctx.fillStyle=col||'rgba(0,200,255,0.5)'; ctx.font='7px Share Tech Mono'; ctx.textAlign='center'; ctx.fillText(t,x,y); }
+function bpDim(ctx,x1,y1,x2,y2,label){
+  ctx.strokeStyle='rgba(0,150,200,0.3)'; ctx.lineWidth=0.7; ctx.setLineDash([2,5]);
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.setLineDash([]);
+  bpTxt(ctx,label,(x1+x2)/2,(y1+y2)/2);
+}
+
+function drawBPSuit(ctx){
+  bp(ctx,()=>{
+    ctx.beginPath(); ctx.arc(0,-80,22,0,Math.PI*2); ctx.stroke(); // head
+    ctx.strokeRect(-28,-55,56,60); // torso
+    ctx.strokeRect(-55,-55,24,50); // L arm
+    ctx.strokeRect(31,-55,24,50); // R arm
+    ctx.strokeRect(-28,8,24,68); // L leg
+    ctx.strokeRect(4,8,24,68); // R leg
+  });
+  // Arc reactor
+  ctx.strokeStyle='rgba(0,255,234,0.8)'; ctx.lineWidth=1.5; ctx.shadowColor='rgba(0,255,234,0.6)'; ctx.shadowBlur=8;
+  ctx.beginPath(); ctx.arc(0,-25,12,0,Math.PI*2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(0,-25,6,0,Math.PI*2); ctx.stroke();
+  ctx.shadowBlur=0;
+  bpDash(ctx,()=>{ctx.beginPath();ctx.moveTo(-22,-100);ctx.lineTo(-22,80);ctx.stroke();});
+  bpTxt(ctx,'213cm',-35,0,'rgba(0,180,255,0.4)');
+  bpTxt(ctx,'IRON MAN MK-X',0,100,'rgba(0,200,255,0.6)');
+}
+function drawBPJet(ctx){
+  bp(ctx,()=>{
+    ctx.beginPath(); ctx.moveTo(0,-40); ctx.lineTo(14,-20); ctx.lineTo(12,30); ctx.lineTo(-12,30); ctx.lineTo(-14,-20); ctx.closePath(); ctx.stroke(); // fuselage
+    ctx.beginPath(); ctx.moveTo(-14,0); ctx.lineTo(-70,20); ctx.lineTo(-60,30); ctx.lineTo(-14,20); ctx.stroke(); // L wing
+    ctx.beginPath(); ctx.moveTo(14,0); ctx.lineTo(70,20); ctx.lineTo(60,30); ctx.lineTo(14,20); ctx.stroke(); // R wing
+    ctx.beginPath(); ctx.moveTo(-8,30); ctx.lineTo(-20,50); ctx.lineTo(20,50); ctx.lineTo(8,30); ctx.stroke(); // tail
+  });
+  ctx.fillStyle='rgba(0,255,234,0.3)'; ctx.beginPath(); ctx.arc(0,-38,5,0,Math.PI*2); ctx.fill();
+  bpTxt(ctx,'STARK HYPERSONIC JET',0,70,'rgba(0,200,255,0.6)');
+  bpTxt(ctx,'L:28m · MACH 12',0,82,'rgba(0,150,200,0.4)');
+}
+function drawBPRepulsor(ctx){
+  bp(ctx,()=>{
+    ctx.strokeRect(-18,-55,36,70); // barrel
+    ctx.strokeRect(-26,-15,52,28); // grip
+    ctx.beginPath();ctx.arc(0,-55,18,Math.PI,0);ctx.stroke(); // muzzle
+    ctx.beginPath();ctx.arc(0,-55,10,0,Math.PI*2);ctx.stroke();
+  });
+  ctx.strokeStyle='rgba(0,255,234,0.8)'; ctx.lineWidth=1; ctx.shadowColor='rgba(0,255,234,0.6)'; ctx.shadowBlur=10;
+  ctx.beginPath();ctx.arc(0,-55,5,0,Math.PI*2);ctx.stroke(); ctx.shadowBlur=0;
+  bpTxt(ctx,'REPULSOR MK-V',0,30,'rgba(0,200,255,0.6)');
+}
+function drawBPCar(ctx){
+  bp(ctx,()=>{
+    ctx.beginPath();ctx.moveTo(-70,10);ctx.lineTo(-60,-20);ctx.lineTo(-25,-35);ctx.lineTo(25,-35);ctx.lineTo(60,-20);ctx.lineTo(70,10);ctx.closePath();ctx.stroke(); // body
+    ctx.beginPath();ctx.arc(-45,14,14,0,Math.PI*2);ctx.stroke(); // LF wheel
+    ctx.beginPath();ctx.arc(45,14,14,0,Math.PI*2);ctx.stroke(); // RF wheel
+    ctx.beginPath();ctx.moveTo(-35,-10);ctx.lineTo(35,-10);ctx.lineTo(28,-30);ctx.lineTo(-28,-30);ctx.closePath();ctx.stroke(); // canopy
+  });
+  ctx.strokeStyle='rgba(255,184,0,0.6)'; ctx.lineWidth=1;
+  ctx.beginPath();ctx.arc(0,10,8,0,Math.PI*2);ctx.stroke();
+  bpTxt(ctx,'STARK RACING MK-II',0,40,'rgba(0,200,255,0.6)');
+}
+function drawBPHelicenter(ctx){
+  bp(ctx,()=>{
+    ctx.strokeRect(-90,-30,180,60); // main deck
+    ctx.beginPath();ctx.moveTo(-90,-30);ctx.lineTo(-120,-10);ctx.lineTo(-120,10);ctx.lineTo(-90,30);ctx.stroke(); // bow
+    for(let i=-60;i<=60;i+=30){
+      ctx.beginPath();ctx.moveTo(i,-30);ctx.lineTo(i,-55);ctx.stroke();
+      ctx.beginPath();ctx.arc(i,-60,8,0,Math.PI*2);ctx.stroke();
+    }
+    ctx.beginPath();ctx.moveTo(-60,30);ctx.lineTo(-60,55);ctx.moveTo(-20,30);ctx.lineTo(-20,55);ctx.moveTo(20,30);ctx.lineTo(20,55);ctx.moveTo(60,30);ctx.lineTo(60,55);ctx.stroke();
+  });
+  bpTxt(ctx,'S.H.I.E.L.D HELICARRIER',0,80,'rgba(0,200,255,0.6)');
+}
+
+let bpAnimFrame;
+function animateBP(){ bpAnimFrame=requestAnimationFrame(animateBP); drawBP(); }
+
+function bpZoom(f){ bpScale=Math.max(0.3,Math.min(4,bpScale*f)); drawBP(); toast('ZOOM: '+bpScale.toFixed(2)+'x'); }
+function bpRotate(){ bpAngle+=Math.PI/8; drawBP(); toast('ROTATE: '+Math.round(bpAngle*57.3)+'°'); }
+function bpReset(){ bpAngle=0; bpScale=1; bpPanX=0; bpPanY=0; drawBP(); toast('BLUEPRINT RESET'); }
+
+// ═══════════════════════════════════════
+// LOG
+// ═══════════════════════════════════════
+const initLogs=[
+  {m:'STARK LABS BOOT SEQUENCE COMPLETE',t:'s'},
+  {m:'ARC REACTOR ONLINE — 3.40 GJ OUTPUT',t:'s'},
+  {m:'NEURAL LINK ACTIVE — LATENCY: 12ms',t:'s'},
+  {m:'SUIT MK-X SYSTEMS NOMINAL',t:'s'},
+  {m:'⚠ REPULSOR CHARGE AT 55% — RECHARGE RECOMMENDED',t:'w'},
+  {m:'⚠ LEFT ARM REQUIRES CALIBRATION',t:'w'},
+  {m:'FRIDAY AI CORE LOADED — MODEL v9.3',t:'s'},
+  {m:'WORKSHOP MANUAL CONTROLS UNLOCKED',t:'s'},
+];
+initLogs.forEach(l=>addLog(l.m,l.t));
+
+function addLog(msg, type=''){
+  const now=new Date();
+  const ts=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0')+':'+String(now.getSeconds()).padStart(2,'0');
+  logEntries.unshift({ts,msg,type});
+  renderLog();
+}
+function renderLog(){
+  const la=document.getElementById('log-area'); if(!la)return;
+  const filtered=logFilter==='all'?logEntries:logEntries.filter(e=>e.type===logFilter);
+  la.innerHTML=filtered.map(e=>`
+    <div class="log-entry ${e.type}">
+      <span class="log-ts">[${e.ts}]</span>
+      <span class="log-msg">${e.msg}</span>
+    </div>`).join('');
+}
+function filterLog(f){ logFilter=f; renderLog(); }
+function clearLog(){ logEntries=[]; renderLog(); toast('LOG CLEARED'); }
+
+const FRIDAY_RESPONSES = {
+  'status': 'ALL SYSTEMS NOMINAL. ARC REACTOR AT 3.4 GJ. SUIT INTEGRITY 98%.',
+  'deploy': 'DEPLOYING SUIT MK-X. REPULSORS ONLINE. FLIGHT MODE ACTIVATED.',
+  'power': 'CURRENT POWER OUTPUT: 3.40 GJ. RESERVE: 0.4 GJ. PALLADIUM CORE STABLE.',
+  'repair': 'INITIATING SELF-REPAIR PROTOCOL. ETA: 4.2 MINUTES.',
+  'suit': 'SUIT STATUS: MK-X ACTIVE. MK-VII STANDBY. WAR MACHINE ARMED.',
+  'scan': 'SCANNING ENVIRONMENT... 4 HEAT SIGNATURES DETECTED AT 800m. NO THREATS.',
+  'hello': "HELLO, BOSS. WELCOME BACK TO THE WORKSHOP. WHAT ARE WE BUILDING TODAY?",
+  'weapons': 'WEAPONS SYSTEMS: REPULSOR ARRAYS CHARGED. LASER TARGETING ONLINE.',
+  'temperature': 'CORE TEMP: 312K. SAFE RANGE. THERMAL VENTING ACTIVE.',
+  'fly': 'INITIATING FLIGHT SEQUENCE. ALTITUDE LOCK ENGAGED. WIND: 12 KNOTS NNE.',
+  'help': 'COMMANDS: STATUS · DEPLOY · POWER · REPAIR · SUIT · SCAN · WEAPONS · FLY · TEMPERATURE',
+};
+function sendCmd(){
+  const inp=document.getElementById('cmd-input'); if(!inp)return;
+  const val=inp.value.trim(); if(!val) return;
+  addLog('> '+val,'');
+  const key=val.toLowerCase().replace(/[^a-z]/g,'');
+  const reply=FRIDAY_RESPONSES[key]||FRIDAY_RESPONSES[Object.keys(FRIDAY_RESPONSES).find(k=>val.toLowerCase().includes(k))]||"COMMAND NOT RECOGNIZED. TYPE 'HELP' FOR COMMAND LIST.";
+  setTimeout(()=>{ addLog('FRIDAY: '+reply,'s'); toast('FRIDAY: '+reply.substring(0,50)+'...',undefined,3000); }, 300);
+  inp.value='';
+}
+
+// ═══════════════════════════════════════
+// MISC
+// ═══════════════════════════════════════
+function arcTap(){
+  toast('⚡ ARC REACTOR PULSE — BOSS','gold');
+  addLog('MANUAL ARC PULSE','w');
+}
+
+// Live flicker
+setInterval(()=>{
+  const t=document.getElementById('sys-temp'); if(t) t.textContent=Math.floor(308+Math.random()*12)+'K';
+  const p=document.getElementById('sys-pow'); if(p) p.textContent=(2.6+Math.random()*0.5).toFixed(2)+' GJ';
+  const s=document.getElementById('sys-spd'); if(s) s.textContent=Math.floor(4100+Math.random()*300)+' N';
+},3500);
+
+// Blueprint animation loop (gentle)
+setInterval(()=>{ if(document.getElementById('p-blueprints').classList.contains('on')) drawBP(); },100);
+</script>
+</body>
+</html>
